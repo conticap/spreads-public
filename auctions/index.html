@@ -103,6 +103,12 @@
         .month-matrix td.selected-month {
             background: rgba(0, 210, 211, 0.12);
         }
+        .month-matrix th.total-col,
+        .month-matrix td.total-col {
+            font-weight: 700;
+            border-left: 2px solid #00d2d3;
+            background: rgba(255, 255, 255, 0.04);
+        }
         .month-matrix td.metric-label {
             font-weight: 600;
             color: #dbe9f6;
@@ -536,6 +542,8 @@
                 sold: sold * toView,
                 exec,
                 weightedYears,
+                weightedYearsAmt: weightedYearsAmt * toView,
+                weightedBaseAmt: weightedBaseAmt * toView,
                 auctionCount: rows.length,
                 auctionDays: auctionDays.size,
                 buckets: scaledBuckets,
@@ -610,22 +618,62 @@
             ];
         }
 
+        // Ratios are recomputed from the summed amounts rather than averaged across months.
+        function totalAnalytics(list) {
+            const sum = f => list.reduce((acc, a) => acc + (a[f] || 0), 0);
+            const buckets = {};
+            for (const a of list) {
+                for (const [k, v] of Object.entries(a.buckets)) buckets[k] = (buckets[k] || 0) + v;
+            }
+            const planned = sum('planned');
+            const weightedBaseAmt = sum('weightedBaseAmt');
+            return {
+                planned,
+                sold: sum('sold'),
+                exec: planned > 0 ? sum('sold') / planned : null,
+                weightedYears: weightedBaseAmt > 0 ? sum('weightedYearsAmt') / weightedBaseAmt : null,
+                weightedYearsAmt: sum('weightedYearsAmt'),
+                weightedBaseAmt,
+                auctionCount: sum('auctionCount'),
+                auctionDays: sum('auctionDays'),
+                buckets,
+                romaniCount: sum('romaniCount'),
+                romaniIssued: sum('romaniIssued'),
+                romaniDemand: sum('romaniDemand'),
+            };
+        }
+
+        // One column per month, followed by a total column after each year's last month.
+        function monthMatrixColumns(keys, months, selected) {
+            const cols = [];
+            let yearList = [];
+            keys.forEach((key, i) => {
+                const analytics = computeMonthAnalytics(months[key]);
+                yearList.push(analytics);
+                cols.push({ label: monthLabel(key), analytics, cls: key === selected ? 'selected-month' : '' });
+                const year = key.slice(0, 4);
+                if (i === keys.length - 1 || keys[i + 1].slice(0, 4) !== year) {
+                    cols.push({ label: `Total ${year}`, analytics: totalAnalytics(yearList), cls: 'total-col' });
+                    yearList = [];
+                }
+            });
+            return cols;
+        }
+
         function renderMonthMatrix(keys, months, selected) {
             const head = document.getElementById('analyticsMonthMatrixHead');
             const body = document.getElementById('analyticsMonthMatrixBody');
 
             const metricRows = monthMatrixMetricRows();
+            const cols = monthMatrixColumns(keys, months, selected);
 
             head.innerHTML = [
                 '<th class="metric-head">Metric</th>',
-                ...keys.map(key => `<th class="${key === selected ? 'selected-month' : ''}">${monthLabel(key)}</th>`),
+                ...cols.map(c => `<th class="${c.cls}">${c.label}</th>`),
             ].join('');
 
             body.innerHTML = metricRows.map(metric => {
-                const cells = keys.map(key => {
-                    const analytics = computeMonthAnalytics(months[key]);
-                    return `<td class="${key === selected ? 'selected-month' : ''}">${metric.value(analytics)}</td>`;
-                }).join('');
+                const cells = cols.map(c => `<td class="${c.cls}">${metric.value(c.analytics)}</td>`).join('');
                 return `<tr><td class="metric-label">${metric.label}</td>${cells}</tr>`;
             }).join('');
         }
@@ -654,10 +702,11 @@
                 showError('No saved month analytics to copy.');
                 return;
             }
-            const headers = ['Metric', ...selection.keys.map(monthLabel)];
+            const cols = monthMatrixColumns(selection.keys, selection.months, selection.selected);
+            const headers = ['Metric', ...cols.map(c => c.label)];
             const tableRows = monthMatrixMetricRows().map(metric => [
                 metric.label,
-                ...selection.keys.map(key => metric.value(computeMonthAnalytics(selection.months[key]))),
+                ...cols.map(c => metric.value(c.analytics)),
             ]);
 
             try {
