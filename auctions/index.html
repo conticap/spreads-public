@@ -545,6 +545,16 @@
 
             let notes = fxNotes(rows, romani);
             const month = monthEurFx(rows);
+            const romaniEur = field => {
+                let total = 0;
+                for (const e of romani) {
+                    const v = Number(e[field]) || 0;
+                    if (e.currency === 'EUR') total += v;
+                    else if (month && Number(e.ron_fx) > 0) total += v * Number(e.ron_fx) / month.fx;
+                    else return null;
+                }
+                return total;
+            };
             let toView = 1;
             if (amountView() === 'fx' && month) {
                 toView = 1 / month.fx;
@@ -565,6 +575,8 @@
                 romaniCount: romani.length,
                 romaniIssued: romaniIssued * toView,
                 romaniDemand: romaniDemand * toView,
+                romaniIssuedEur: romaniEur('issued'),
+                romaniDemandEur: romaniEur('demand'),
                 fxNotes: notes,
             };
         }
@@ -632,8 +644,8 @@
                     return a.planned > 0 ? `${((longAmt / a.planned) * 100).toFixed(1)}%` : '-';
                 } },
                 { label: 'ROMGB EUR', value: a => fmtMm(a.buckets[EUR_BUCKET] || 0) },
-                { label: 'ROMANI issued', value: a => a.romaniCount ? fmtMm(a.romaniIssued) : '-' },
-                { label: 'ROMANI demand', value: a => a.romaniCount ? fmtMm(a.romaniDemand) : '-' },
+                { label: 'ROMANI issued', value: a => fmtRomani(a, 'romaniIssued') },
+                { label: 'ROMANI demand', value: a => fmtRomani(a, 'romaniDemand') },
             ];
         }
 
@@ -659,7 +671,17 @@
                 romaniCount: sum('romaniCount'),
                 romaniIssued: sum('romaniIssued'),
                 romaniDemand: sum('romaniDemand'),
+                romaniIssuedEur: list.some(a => a.romaniIssuedEur == null && a.romaniCount) ? null : sum('romaniIssuedEur'),
+                romaniDemandEur: list.some(a => a.romaniDemandEur == null && a.romaniCount) ? null : sum('romaniDemandEur'),
             };
+        }
+
+        // RON + EUR view: RON with the EUR equivalent in brackets, e.g. 1,468m (288m EUR).
+        function fmtRomani(a, key) {
+            if (!a || !a.romaniCount) return '-';
+            const eur = a[`${key}Eur`];
+            if (amountView() === 'both' && Number.isFinite(eur)) return `${fmtMm(a[key])} (${fmtMm(eur)} EUR)`;
+            return fmtMm(a[key]);
         }
 
         function monthOrdinal(key) {
@@ -793,7 +815,7 @@
                 tableRows.push(['Bucket', bucket, fmtMm(curAmt), curShare, fmtMm(prevAmt), fmtSignedMm(curAmt - prevAmt), shareDelta]);
             }
             for (const [label, key] of [['Issued', 'romaniIssued'], ['Demand', 'romaniDemand']]) {
-                tableRows.push(['ROMANI', label, fmtMm(cur[key]), '-', fmtMm(prev[key]), fmtSignedMm(cur[key] - prev[key]), '-']);
+                tableRows.push(['ROMANI', label, fmtRomani(cur, key), '-', fmtRomani(prev, key), fmtSignedMm(cur[key] - prev[key]), '-']);
             }
 
             try {
@@ -888,9 +910,9 @@
                 return `
                     <tr class="${i === 0 ? 'romani-first' : ''}">
                         <td>${label}</td>
-                        <td>${fmtMm(cur[key])}</td>
+                        <td>${fmtRomani(cur, key)}</td>
                         <td>-</td>
-                        <td>${prev ? fmtMm(prev[key]) : '-'}</td>
+                        <td>${fmtRomani(prev, key)}</td>
                         <td class="${deltaClass(amtDelta)}">${fmtSignedMm(amtDelta)}</td>
                         <td>-</td>
                     </tr>
