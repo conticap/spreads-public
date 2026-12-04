@@ -199,6 +199,7 @@
                 </div>
                 <div class="amount-switch" role="radiogroup" aria-label="Matrix period">
                     <span class="switch-label">Matrix</span>
+                    <button type="button" data-period="year" onclick="setMatrixPeriod('year')" title="The months of the selected month's year, with their total">Current</button>
                     <button type="button" data-period="12m" onclick="setMatrixPeriod('12m')" title="The 12 months up to the selected month, with their total">Last 12M</button>
                     <button type="button" data-period="all" onclick="setMatrixPeriod('all')" title="All months, with a total per year">All</button>
                 </div>
@@ -665,10 +666,21 @@
             return Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) - 1;
         }
 
-        // Last 12M: the 12 months up to the selected one and their total.
+        // Current: the selected month's year. Last 12M: the 12 months up to the selected one.
         // All: every month, followed by a total column after each year's last month.
         function monthMatrixColumns(keys, months, selected) {
             const cols = [];
+            if (window.__matrixPeriod === 'year' && selected) {
+                const year = selected.slice(0, 4);
+                const list = [];
+                for (const key of keys.filter(k => k.slice(0, 4) === year)) {
+                    const analytics = computeMonthAnalytics(months[key]);
+                    list.push(analytics);
+                    cols.push({ label: monthLabel(key), analytics, cls: key === selected ? 'selected-month' : '' });
+                }
+                cols.push({ label: `Total ${year}`, analytics: totalAnalytics(list), cls: 'total-col' });
+                return cols;
+            }
             if (window.__matrixPeriod === '12m' && selected) {
                 const end = monthOrdinal(selected);
                 const list = [];
