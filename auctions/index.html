@@ -1,10 +1,2253 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Romania auctions</title><style>
-body{font-family:'Segoe UI',Arial,sans-serif;margin:24px;color:#1d2733;background:#fff}
-h1{font-size:1.4em;margin:0 0 4px}h2{font-size:1.05em;margin:26px 0 8px}
-.meta{color:#5d6d7e;font-size:.85em}
-table{border-collapse:collapse;font-size:.85em;margin-top:4px}
-th,td{border:1px solid #c8d3de;padding:5px 9px;text-align:left;white-space:nowrap}
-th{background:#eef3f7;font-weight:600}
-tbody tr:nth-child(even) td{background:#f8fafc}
-.wrap{overflow-x:auto}a{color:#0b6fa4}
-</style></head><body><h1>Romania auctions</h1><ul><li><a href="2026-11.html">November 2026</a></li></ul></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Romania Auctions</title>
+    
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f1923; color: #c8d6e5; padding: 20px; line-height: 1.5; }
+
+        .hint { color: #8395a7; font-size: 0.9em; margin-bottom: 14px; }
+        .card { background: #1a2733; border: 1px solid #2e3f50; border-radius: 10px; padding: 14px 18px; margin-bottom: 12px; }
+
+        .steps-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .steps-row .card { margin-bottom: 0; padding: 10px 12px; }
+
+        .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .memory-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+        .memory-bar select { background: #0f1923; color: #dbe9f6; border: 1px solid #2e3f50; border-radius: 6px; padding: 6px 8px; min-width: 180px; }
+        button { background: #00d2d3; color: #0f1923; border: none; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.85em; }
+        button:hover { background: #01a3a4; }
+        button.secondary { background: #2e3f50; color: #c8d6e5; }
+        button.secondary:hover { background: #3e4f60; }
+        button:disabled { opacity: 0.65; cursor: wait; }
+
+        textarea { width: 100%; min-height: 300px; background: #0f1923; color: #dbe9f6; border: 1px solid #2e3f50; border-radius: 8px; padding: 10px; font-family: Consolas, monospace; font-size: 0.85em; }
+        #calendarText { min-height: 56px; height: 56px; resize: vertical; }
+
+        .dropzone {
+            margin-top: 8px;
+            border: 1px dashed #3e5a70;
+            border-radius: 8px;
+            padding: 8px;
+            color: #8395a7;
+            font-size: 0.82em;
+            background: rgba(46, 63, 80, 0.2);
+        }
+        .dropzone.dragover {
+            border-color: #00d2d3;
+            background: rgba(0, 210, 211, 0.08);
+            color: #c8f7ff;
+        }
+
+        .meta { color: #8395a7; font-size: 0.85em; margin-top: 8px; }
+        .ok { color: #2ed573; }
+        .warn { color: #ff9f43; white-space: pre-wrap; }
+        .err { color: #ff6b6b; white-space: pre-wrap; }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(140px, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .analytics-pill {
+            background: #0f1923;
+            border: 1px solid #2e3f50;
+            border-radius: 8px;
+            padding: 8px;
+        }
+        .analytics-pill .k {
+            color: #95a8ba;
+            font-size: 0.75em;
+            text-transform: uppercase;
+        }
+        .analytics-pill .v {
+            color: #dbe9f6;
+            font-size: 1.05em;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .delta-pos { color: #2ed573; }
+        .delta-neg { color: #ff6b6b; }
+        .delta-flat { color: #95a8ba; }
+        .month-matrix th.selected-month,
+        .month-matrix td.selected-month {
+            background: rgba(0, 210, 211, 0.12);
+        }
+        .month-matrix td.metric-label {
+            font-weight: 600;
+            color: #dbe9f6;
+            position: sticky;
+            left: 0;
+            background: #1a2733;
+            z-index: 1;
+        }
+        .month-matrix th.metric-head {
+            position: sticky;
+            left: 0;
+            z-index: 2;
+        }
+
+        pre { white-space: pre-wrap; background: #0f1923; border: 1px solid #2e3f50; border-radius: 8px; padding: 10px; color: #dbe9f6; }
+
+        table { border-collapse: collapse; width: 100%; font-size: 0.85em; }
+        th, td { border: 1px solid #2e3f50; padding: 6px; text-align: left; }
+        th { background: #243447; color: #95a8ba; font-size: 0.78em; text-transform: uppercase; }
+        .copy-row-btn { padding: 4px 8px; font-size: 0.78em; border-radius: 4px; }
+        .add-bond-btn { display: block; margin-top: 4px; padding: 2px 6px; font-size: 0.72em; white-space: nowrap; }
+        button.danger { background: #c0392b; color: #fff; }
+        button.danger:hover { background: #e74c3c; }
+
+        /* Save-month confirmation modal */
+        #saveMonthModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:900; align-items:center; justify-content:center; }
+        #saveMonthModal.open { display:flex; }
+        #saveMonthModalBox { background:#1a2733; border:1px solid #2e3f50; border-radius:10px; padding:24px 28px; max-width:560px; width:90%; }
+        #saveMonthModalBox p { margin-bottom:16px; line-height:1.5; }
+        #saveMonthModalBox .modal-btns { display:flex; gap:8px; flex-wrap:nowrap; justify-content:flex-end; }
+        #saveMonthModalBox .modal-btns button { white-space:nowrap; padding:8px 18px; }
+
+        td.editable { cursor: pointer; }
+        td.editable:hover { background: rgba(0,210,211,0.12); }
+        td.edited { background: rgba(46,204,113,0.15) !important; }
+        td.editing input { width: 100%; background: #0f1923; color: #dbe9f6; border: 1px solid #00d2d3; border-radius: 3px; padding: 2px 4px; font-size: 0.95em; }
+
+        .table-wrap { overflow-x: auto; }
+        .romani-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+        .romani-form input, .romani-form select { background: #0f1923; color: #dbe9f6; border: 1px solid #2e3f50; border-radius: 6px; padding: 6px 8px; }
+        .romani-form #romaniBond { min-width: 200px; }
+        .romani-form #romaniDemand, .romani-form #romaniIssued { width: 110px; }
+        tr.romani-first td { border-top: 2px solid #3e5a70; }
+        th:nth-child(1)  { min-width: 110px; }   /* Date */
+        th:nth-child(4)  { min-width: 130px; }   /* Bond */
+        th:nth-child(12) { font-size: 0.68em; max-width: 90px; white-space: normal; }  /* Issuance VS Planned */
+
+        @media (max-width: 980px) {
+            .steps-row { grid-template-columns: 1fr; }
+            .analytics-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    
+    
+    
+    <h1 style="font-size:1.35em;color:#dbe9f6;margin-bottom:12px;">Romania Auctions</h1>
+    
+
+    <div class="card">
+        <div class="memory-bar">
+            <strong>Month</strong>
+            <button class="secondary" onclick="shiftSavedMonth(-1)">Prev</button>
+            <select id="savedMonthSelect" onchange="loadSelectedSavedMonth()">
+                <option value="">No saved months</option>
+            </select>
+            <button class="secondary" onclick="shiftSavedMonth(1)">Next</button>
+            
+        </div>
+        <div id="memoryStatus" class="meta">Current table is cached in shared JSON memory. Saved months can be reopened here.</div>
+    </div>
+
+    <div class="card" id="analyticsCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <strong>Month Analytics</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="secondary" onclick="copyMonthComparisonTable()">Copy Comparison</button>
+                <button class="secondary" onclick="copyMonthMatrixTable()">Copy Month Matrix</button>
+            </div>
+        </div>
+        <div id="analyticsSummary" class="analytics-grid"></div>
+        <div id="analyticsCompare" class="meta" style="margin-top:10px;"></div>
+        <div class="table-wrap" style="margin-top:10px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bucket</th>
+                        <th>Current target</th>
+                        <th>Current share</th>
+                        <th>Previous target</th>
+                        <th>Delta target</th>
+                        <th>Delta share</th>
+                    </tr>
+                </thead>
+                <tbody id="analyticsBuckets"></tbody>
+            </table>
+        </div>
+        <div class="meta" style="margin-top:14px;">Month Matrix</div>
+        <div class="table-wrap" style="margin-top:8px;">
+            <table class="month-matrix">
+                <thead>
+                    <tr id="analyticsMonthMatrixHead"></tr>
+                </thead>
+                <tbody id="analyticsMonthMatrixBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="steps-row" style="display:none;">
+        <div class="card">
+            <strong>Step 1: Parse Announcement</strong>
+            <textarea id="calendarText" placeholder="Paste announcement text with ISIN table rows..."></textarea>
+            <div class="btns">
+                <button id="generateBtn" onclick="confirmAndGenerate()">Parse + Generate</button>
+                <button id="refreshBtn" class="secondary" onclick="refreshFromNbr()">Refresh NBR data</button>
+            </div>
+            <div id="status" class="meta"></div>
+            <div id="bnrInfo" class="meta"></div>
+        </div>
+
+        <div class="card" id="pdfUpdateCard">
+            <strong>Step 2: Update with Rejected-Bids PDF (Optional)</strong>
+            <div id="pdfDropzone" class="dropzone">
+                Drag & drop auction PDF here, or
+                <input id="pdfFileInput" type="file" accept="application/pdf" multiple style="margin-left:6px;" />
+                <div id="pdfMeta" class="meta" style="margin-top:6px;"></div>
+            </div>
+            <div class="btns">
+                <button id="updatePdfBtn" onclick="updateWithPdf()">Update Max Yield with PDF</button>
+                <button onclick="clearPdfCache()" style="margin-left:8px;background:#555;" title="Force re-parse next upload (clears server-side PDF text cache)">Clear PDF Cache</button>
+            </div>
+            <div id="pdfStatus" class="meta"></div>
+        </div>
+    </div>
+
+    <div class="card" id="warnCard" style="display:none;">
+        <strong>Warnings</strong>
+        <div id="warnings" class="warn"></div>
+    </div>
+
+    <div class="card" id="errCard" style="display:none;">
+        <strong>Error</strong>
+        <div id="errors" class="err"></div>
+    </div>
+
+    <div class="card" id="tableCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong>Parsed Calendar</strong>
+            <div style="display:flex;gap:8px;">
+                
+                <button id="showRonBtn" class="secondary" onclick="toggleAmountView('ron')" title="Show EUR and USD amounts converted to RON">Show RON</button>
+                <button id="showFxBtn" class="secondary" onclick="toggleAmountView('fx')" title="Show the original EUR and USD amounts">Show EUR</button>
+                <button id="compactBtn" class="secondary" onclick="toggleCompact()">Compact</button>
+                
+                <button id="copyTableBtn" class="secondary" onclick="copyAuctionTable()">Copy Table</button>
+                
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Scheduled amount</th>
+                        <th>SSON</th>
+                        <th>Bond</th>
+                        <th>Demand</th>
+                        <th>Average yield</th>
+                        <th>Max Yield</th>
+                        <th>Amount sold</th>
+                        <th>Sup. Allocation</th>
+                        <th>MM Rejected</th>
+                        <th>Rejected average</th>
+                        <th>NC Bids</th>
+                        <th>NC Accepted</th>
+                        <th>Cumulative above Planned</th>
+                        
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" id="romaniCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong>ROMANIs</strong>
+            <span class="meta" style="margin-top:0;">EUR and USD issues. Shown in RON, outside the auction totals.</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Bond</th>
+                        <th>Currency</th>
+                        <th>Demand</th>
+                        <th>Issued</th>
+                        <th>Cover</th>
+                        <th>Rate</th>
+                        
+                    </tr>
+                </thead>
+                <tbody id="romaniBody"></tbody>
+            </table>
+        </div>
+        <div class="romani-form" style="display:none;">
+            <input id="romaniDate" type="date" title="Pricing date">
+            <input id="romaniBond" type="text" placeholder="Bond, e.g. ROMANI 2036" maxlength="60">
+            <select id="romaniCurrency"><option>EUR</option><option>USD</option></select>
+            <input id="romaniDemand" type="text" inputmode="decimal" placeholder="Demand mm">
+            <input id="romaniIssued" type="text" inputmode="decimal" placeholder="Issued mm">
+            <button onclick="addRomani()">Add ROMANI</button>
+        </div>
+        <div id="romaniStatus" class="meta"></div>
+    </div>
+
+    <div class="card" id="pdfMsgCard" style="display:none;">
+        <strong>Rejected Breakdown Messages</strong>
+        <pre id="pdfMessageText"></pre>
+    </div>
+
+    <script>
+        let selectedPdfFiles = [];
+        let knownBondIsins = null;
+        let knownBondNames = new Map();
+        const _MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        // Set when this page is the published read-only copy: the data is built in.
+        const PUBLIC_DOC = {"current": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-12", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 500, "avg": "6.86", "avg_yield_raw": 6.86, "bnr_matched": true, "bond": "ROMGB Oct-31", "coupon": 7, "cum": "226m", "currency": "RON", "date": "Thursday, December 3, 2026", "date_key": "2026-12-03", "demand": "957m", "demand_raw": 956.6, "eur_ron_fx": null, "event_date": "2026-12-07", "instrument": "BOND", "isin": "ROIREMO7E9L7", "issued_raw": 760, "maturity_date": "2031-10-27", "max": "6.87", "max_yield_raw": 6.87, "mm_rejected": "195", "nc_accepted": "125", "nc_bids": "127", "rejected_avg": "6.882", "scheduled": "500m", "sold": "760m", "sson": "114m", "sson_demand_raw": 80, "sson_issued_raw": 80, "sson_target_raw": 114, "sup_alloc": "80m"}, {"amount_mm": 700, "avg": "6.33", "avg_yield_raw": 6.33, "bnr_matched": true, "bond": "ROMTB 24/11/2027", "coupon": null, "cum": "140m", "currency": "RON", "date": "Thursday, December 3, 2026", "date_key": "2026-12-03", "demand": "643m", "demand_raw": 642.7, "eur_ron_fx": null, "event_date": "2026-12-07", "instrument": "TBILL", "isin": "RO5WZ8NYWYZ1", "issued_raw": 614.4, "maturity_date": "2027-11-24", "max": "6.36", "max_yield_raw": 6.36, "mm_rejected": "28", "nc_accepted": "0", "nc_bids": "-", "rejected_avg": "6.396", "scheduled": "700m", "sold": "614m", "sson": "-", "sson_demand_raw": null, "sson_issued_raw": null, "sson_target_raw": null, "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Oct-29", "coupon": 6.75, "cum": "-", "currency": "RON", "date": "Monday, December 7, 2026", "date_key": "2026-12-07", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-09", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": null, "maturity_date": "2029-10-29", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 300, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Oct-36", "coupon": 6.9, "cum": "-", "currency": "RON", "date": "Monday, December 7, 2026", "date_key": "2026-12-07", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-09", "instrument": "BOND", "isin": "RO3WE4HG1QE2", "issued_raw": null, "maturity_date": "2036-10-29", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "300m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-33", "coupon": 7.5, "cum": "-", "currency": "RON", "date": "Thursday, December 10, 2026", "date_key": "2026-12-10", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-14", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": null, "maturity_date": "2033-07-27", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 700, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMTB 21/06/2027", "coupon": null, "cum": "-", "currency": "RON", "date": "Thursday, December 10, 2026", "date_key": "2026-12-10", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-14", "instrument": "TBILL", "isin": "ROQPSLF4U3D7", "issued_raw": null, "maturity_date": "2027-06-21", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "700m", "sold": "-", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-31", "coupon": 7.65, "cum": "-", "currency": "RON", "date": "Monday, December 14, 2026", "date_key": "2026-12-14", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-16", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": null, "maturity_date": "2031-07-27", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Apr-35", "coupon": 6.75, "cum": "-", "currency": "RON", "date": "Monday, December 14, 2026", "date_key": "2026-12-14", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-16", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": null, "maturity_date": "2035-04-25", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-28", "coupon": 6.4, "cum": "-", "currency": "RON", "date": "Thursday, December 17, 2026", "date_key": "2026-12-17", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-21", "instrument": "BOND", "isin": "ROP40KW7AAJ5", "issued_raw": null, "maturity_date": "2028-07-26", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 300, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-40", "coupon": 7.25, "cum": "-", "currency": "RON", "date": "Monday, December 21, 2026", "date_key": "2026-12-21", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-23", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": null, "maturity_date": "2040-07-30", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "300m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-30", "coupon": 6.85, "cum": "-", "currency": "RON", "date": "Monday, December 28, 2026", "date_key": "2026-12-28", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-30", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": null, "maturity_date": "2030-07-29", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}], "warnings": []}, "months": {"2026-01": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-01", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 500, "avg": "6.62", "avg_yield_raw": 6.62, "bnr_matched": true, "bond": "ROMGB Sep-32", "coupon": 8.25, "cum": "486m", "currency": "RON", "date": "Thursday, January 8, 2026", "date_key": "2026-01-08", "demand": "2158m", "demand_raw": 2157.9, "eur_ron_fx": null, "event_date": "2026-01-12", "instrument": "BOND", "isin": "RO52CQA3C829", "issued_raw": 986.5, "maturity_date": "2032-09-29", "max": "6.63", "max_yield_raw": 6.63, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "986m", "sson": "148m", "sup_alloc": "148m"}, {"amount_mm": 1000, "avg": "6.08", "avg_yield_raw": 6.08, "bnr_matched": true, "bond": "ROMTB 08/01/2027", "coupon": null, "cum": "486m", "currency": "RON", "date": "Thursday, January 8, 2026", "date_key": "2026-01-08", "demand": "1306m", "demand_raw": 1306.5, "eur_ron_fx": null, "event_date": "2026-01-09", "instrument": "TBILL", "isin": "ROLP3B58QMS6", "issued_raw": 1000, "maturity_date": "2027-01-08", "max": "6.13", "max_yield_raw": 6.13, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1000m", "sold": "1000m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 700, "avg": "6.43", "avg_yield_raw": 6.43, "bnr_matched": true, "bond": "ROMGB Jul-30", "coupon": 6.85, "cum": "486m", "currency": "RON", "date": "Monday, January 12, 2026", "date_key": "2026-01-12", "demand": "2283m", "demand_raw": 2283.2, "eur_ron_fx": null, "event_date": "2026-01-14", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": 700, "maturity_date": "2030-07-29", "max": "6.44", "max_yield_raw": 6.44, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "700m", "sold": "700m", "sson": "105m", "sup_alloc": "105m"}, {"amount_mm": 500, "avg": "6.64", "avg_yield_raw": 6.64, "bnr_matched": true, "bond": "ROMGB Feb-38", "coupon": 7.9, "cum": "431m", "currency": "RON", "date": "Monday, January 12, 2026", "date_key": "2026-01-12", "demand": "633m", "demand_raw": 632.9, "eur_ron_fx": null, "event_date": "2026-01-14", "instrument": "BOND", "isin": "RO0DU3PR9NF9", "issued_raw": 500, "maturity_date": "2038-02-24", "max": "6.65", "max_yield_raw": 6.65, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "500m", "sson": "75m", "sup_alloc": "20m"}, {"amount_mm": 150, "avg": "2.91", "avg_yield_raw": 2.91, "bnr_matched": true, "bond": "ROMGB Jan-28 EUR", "coupon": 0, "cum": "737m", "currency": "EUR", "date": "Wednesday, January 14, 2026", "date_key": "2026-01-14", "demand": "288m", "demand_raw": 288.5, "eur_ron_fx": 5.096902735011773, "event_date": "2026-01-16", "fx_month": "2026-03", "instrument": "BOND", "isin": "RO3B2BUHUYW0", "issued_raw": 209.5, "maturity_date": "2028-01-16", "max": "2.94", "max_yield_raw": 2.94, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "150m", "sold": "210m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 150, "avg": "2.45", "avg_yield_raw": 2.45, "bnr_matched": true, "bond": "ROMTB 15/01/2027 EUR", "coupon": null, "cum": "920m", "currency": "EUR", "date": "Wednesday, January 14, 2026", "date_key": "2026-01-14", "demand": "285m", "demand_raw": 285, "eur_ron_fx": 5.096902735011773, "event_date": "2026-01-16", "fx_month": "2026-03", "instrument": "TBILL", "isin": "RO1D9MA6UIJ1", "issued_raw": 185.9, "maturity_date": "2027-01-15", "max": "2.5", "max_yield_raw": 2.5, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "150m", "sold": "186m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 800, "avg": "6.09", "avg_yield_raw": 6.09, "bnr_matched": true, "bond": "ROMGB Apr-27", "coupon": 7.4, "cum": "1579m", "currency": "RON", "date": "Thursday, January 15, 2026", "date_key": "2026-01-15", "demand": "2060m", "demand_raw": 2060, "eur_ron_fx": null, "event_date": "2026-01-19", "instrument": "BOND", "isin": "RO45DLJ4EE76", "issued_raw": 1505, "maturity_date": "2027-04-28", "max": "6.1", "max_yield_raw": 6.1, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "800m", "sold": "1505m", "sson": "226m", "sup_alloc": "180m"}, {"amount_mm": 500, "avg": "6.67", "avg_yield_raw": 6.67, "bnr_matched": true, "bond": "ROMGB Apr-35", "coupon": 6.75, "cum": "1514m", "currency": "RON", "date": "Thursday, January 15, 2026", "date_key": "2026-01-15", "demand": "683m", "demand_raw": 683, "eur_ron_fx": null, "event_date": "2026-01-19", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 500, "maturity_date": "2035-04-25", "max": "6.69", "max_yield_raw": 6.69, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "500m", "sson": "75m", "sup_alloc": "10m"}, {"amount_mm": 700, "avg": "6.7", "avg_yield_raw": 6.7, "bnr_matched": true, "bond": "ROMGB Feb-32", "coupon": 6.7, "cum": "1514m", "currency": "RON", "date": "Monday, January 19, 2026", "date_key": "2026-01-19", "demand": "883m", "demand_raw": 883.2, "eur_ron_fx": null, "event_date": "2026-01-21", "instrument": "BOND", "isin": "ROO7A2H5YIN8", "issued_raw": 700, "maturity_date": "2032-02-25", "max": "6.7", "max_yield_raw": 6.7, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "700m", "sold": "700m", "sson": "105m", "sup_alloc": "105m"}, {"amount_mm": 700, "avg": "6.68", "avg_yield_raw": 6.68, "bnr_matched": true, "bond": "ROMGB Jul-33", "coupon": 7.5, "cum": "1514m", "currency": "RON", "date": "Thursday, January 22, 2026", "date_key": "2026-01-22", "demand": "1806m", "demand_raw": 1806.2, "eur_ron_fx": null, "event_date": "2026-01-26", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 700, "maturity_date": "2033-07-27", "max": "6.69", "max_yield_raw": 6.69, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "700m", "sold": "700m", "sson": "105m", "sup_alloc": "105m"}, {"amount_mm": 500, "avg": "6.9", "avg_yield_raw": 6.9, "bnr_matched": true, "bond": "ROMGB Jul-40", "coupon": 7.25, "cum": "1281m", "currency": "RON", "date": "Thursday, January 22, 2026", "date_key": "2026-01-22", "demand": "419m", "demand_raw": 419, "eur_ron_fx": null, "event_date": "2026-01-26", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": 267, "maturity_date": "2040-07-30", "max": "6.91", "max_yield_raw": 6.91, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "267m", "sson": "40m", "sup_alloc": "40m"}, {"amount_mm": 800, "avg": "6.22", "avg_yield_raw": 6.22, "bnr_matched": true, "bond": "ROMGB Oct-29", "coupon": 6.75, "cum": "1890m", "currency": "RON", "date": "Monday, January 26, 2026", "date_key": "2026-01-26", "demand": "3039m", "demand_raw": 3039, "eur_ron_fx": null, "event_date": "2026-01-28", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 1409, "maturity_date": "2029-10-29", "max": "6.23", "max_yield_raw": 6.23, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "800m", "sold": "1409m", "sson": "211m", "sup_alloc": "211m"}, {"amount_mm": 600, "avg": "6.67", "avg_yield_raw": 6.67, "bnr_matched": true, "bond": "ROMGB Jul-34", "coupon": 7.1, "cum": "1890m", "currency": "RON", "date": "Monday, January 26, 2026", "date_key": "2026-01-26", "demand": "1090m", "demand_raw": 1089.7, "eur_ron_fx": null, "event_date": "2026-01-28", "instrument": "BOND", "isin": "ROTM7EDD92S2", "issued_raw": 600, "maturity_date": "2034-07-31", "max": "6.67", "max_yield_raw": 6.67, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "600m", "sson": "90m", "sup_alloc": "90m"}, {"amount_mm": 1000, "avg": "6.01", "avg_yield_raw": 6.01, "bnr_matched": true, "bond": "ROMTB 27/01/2027", "coupon": null, "cum": "1890m", "currency": "RON", "date": "Monday, January 26, 2026", "date_key": "2026-01-26", "demand": "3438m", "demand_raw": 3437.5, "eur_ron_fx": null, "event_date": "2026-01-28", "instrument": "TBILL", "isin": "RORZTWQVGDG9", "issued_raw": 1000, "maturity_date": "2027-01-27", "max": "6.01", "max_yield_raw": 6.01, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1000m", "sold": "1000m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 1000, "avg": "6.08", "avg_yield_raw": 6.08, "bnr_matched": true, "bond": "ROMGB Apr-28", "coupon": 6.3, "cum": "2065m", "currency": "RON", "date": "Thursday, January 29, 2026", "date_key": "2026-01-29", "demand": "3270m", "demand_raw": 3270.1, "eur_ron_fx": null, "event_date": "2026-02-02", "instrument": "BOND", "isin": "ROCDG04X8WJ7", "issued_raw": 1175.1, "maturity_date": "2028-04-26", "max": "6.08", "max_yield_raw": 6.08, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1000m", "sold": "1175m", "sson": "176m", "sup_alloc": "176m"}, {"amount_mm": 700, "avg": "6.34", "avg_yield_raw": 6.34, "bnr_matched": true, "bond": "ROMGB Jul-31", "coupon": 7.65, "cum": "2165m", "currency": "RON", "date": "Thursday, January 29, 2026", "date_key": "2026-01-29", "demand": "1425m", "demand_raw": 1425.1, "eur_ron_fx": null, "event_date": "2026-02-02", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 800.1, "maturity_date": "2031-07-27", "max": "6.35", "max_yield_raw": 6.35, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "700m", "sold": "800m", "sson": "120m", "sup_alloc": "120m"}], "warnings": []}, "2026-02": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-02", "pdf_messages": "", "romani": [{"bond": "7y USD, 10y USD, 2044 EUR tap", "currency": "EUR", "date_key": "2026-02-25", "demand": 15500.0, "fx_month": "2026-03", "id": "mx8yihq5", "issued": 4700.0, "ron_fx": 5.096902735011773}], "rows": [{"amount_mm": 600, "avg": "6.21", "avg_yield_raw": 6.21, "bnr_matched": true, "bond": "ROMGB Jul-30", "coupon": 6.85, "cum": "400m", "currency": "RON", "date": "Monday, February 2, 2026", "date_key": "2026-02-02", "demand": "1584m", "demand_raw": 1584.5, "eur_ron_fx": null, "event_date": "2026-02-04", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": 999.5, "maturity_date": "2030-07-29", "max": "6.21", "max_yield_raw": 6.21, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "1000m", "sson": "150m", "sup_alloc": "150m"}, {"amount_mm": 400, "avg": "6.66", "avg_yield_raw": 6.66, "bnr_matched": true, "bond": "ROMGB Feb-38", "coupon": 7.9, "cum": "273m", "currency": "RON", "date": "Monday, February 2, 2026", "date_key": "2026-02-02", "demand": "374m", "demand_raw": 374, "eur_ron_fx": null, "event_date": "2026-02-04", "instrument": "BOND", "isin": "RO0DU3PR9NF9", "issued_raw": 304, "maturity_date": "2038-02-24", "max": "6.67", "max_yield_raw": 6.67, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "304m", "sson": "46m", "sup_alloc": "15m"}, {"amount_mm": 800, "avg": "5.92", "avg_yield_raw": 5.92, "bnr_matched": true, "bond": "ROMGB Apr-27", "coupon": 7.4, "cum": "633m", "currency": "RON", "date": "Thursday, February 5, 2026", "date_key": "2026-02-05", "demand": "2945m", "demand_raw": 2945, "eur_ron_fx": null, "event_date": "2026-02-09", "instrument": "BOND", "isin": "RO45DLJ4EE76", "issued_raw": 1160, "maturity_date": "2027-04-28", "max": "5.94", "max_yield_raw": 5.94, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "800m", "sold": "1160m", "sson": "174m", "sup_alloc": "174m"}, {"amount_mm": 500, "avg": "6.4", "avg_yield_raw": 6.4, "bnr_matched": true, "bond": "ROMGB Feb-32", "coupon": 6.7, "cum": "1206m", "currency": "RON", "date": "Thursday, February 5, 2026", "date_key": "2026-02-05", "demand": "2861m", "demand_raw": 2861, "eur_ron_fx": null, "event_date": "2026-02-09", "instrument": "BOND", "isin": "ROO7A2H5YIN8", "issued_raw": 1073, "maturity_date": "2032-02-25", "max": "6.41", "max_yield_raw": 6.41, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "1073m", "sson": "161m", "sup_alloc": "161m"}, {"amount_mm": 800, "avg": "6.11", "avg_yield_raw": 6.11, "bnr_matched": true, "bond": "ROMGB Oct-29", "coupon": 6.75, "cum": "1436m", "currency": "RON", "date": "Monday, February 9, 2026", "date_key": "2026-02-09", "demand": "2085m", "demand_raw": 2085, "eur_ron_fx": null, "event_date": "2026-02-11", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 1030, "maturity_date": "2029-10-29", "max": "6.11", "max_yield_raw": 6.11, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "800m", "sold": "1030m", "sson": "154m", "sup_alloc": "154m"}, {"amount_mm": 500, "avg": "6.4", "avg_yield_raw": 6.4, "bnr_matched": true, "bond": "ROMGB Apr-35", "coupon": 6.75, "cum": "1827m", "currency": "RON", "date": "Monday, February 9, 2026", "date_key": "2026-02-09", "demand": "1774m", "demand_raw": 1774.1, "eur_ron_fx": null, "event_date": "2026-02-11", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 890.8, "maturity_date": "2035-04-25", "max": "6.4", "max_yield_raw": 6.4, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "891m", "sson": "134m", "sup_alloc": "134m"}, {"amount_mm": 600, "avg": "6.35", "avg_yield_raw": 6.35, "bnr_matched": true, "bond": "ROMGB Jul-33", "coupon": 7.5, "cum": "1827m", "currency": "RON", "date": "Thursday, February 12, 2026", "date_key": "2026-02-12", "demand": "1180m", "demand_raw": 1180.3, "eur_ron_fx": null, "event_date": "2026-02-16", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 600, "maturity_date": "2033-07-27", "max": "6.36", "max_yield_raw": 6.36, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "600m", "sson": "90m", "sup_alloc": "90m"}, {"amount_mm": 1000, "avg": "5.75", "avg_yield_raw": 5.75, "bnr_matched": true, "bond": "ROMTB 15/02/2027", "coupon": null, "cum": "1825m", "currency": "RON", "date": "Thursday, February 12, 2026", "date_key": "2026-02-12", "demand": "1912m", "demand_raw": 1911.8, "eur_ron_fx": null, "event_date": "2026-02-16", "instrument": "TBILL", "isin": "RO9LHGWIO4K6", "issued_raw": 997.8, "maturity_date": "2027-02-15", "max": "5.75", "max_yield_raw": 5.75, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1000m", "sold": "998m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 400, "avg": "6.11", "avg_yield_raw": 6.11, "bnr_matched": true, "bond": "ROMGB Jul-31", "coupon": 7.65, "cum": "1961m", "currency": "RON", "date": "Monday, February 16, 2026", "date_key": "2026-02-16", "demand": "1731m", "demand_raw": 1731.3, "eur_ron_fx": null, "event_date": "2026-02-18", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 536.3, "maturity_date": "2031-07-27", "max": "6.12", "max_yield_raw": 6.12, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "536m", "sson": "80m", "sup_alloc": "80m"}, {"amount_mm": 400, "avg": "6.64", "avg_yield_raw": 6.64, "bnr_matched": true, "bond": "ROMGB Jul-40", "coupon": 7.25, "cum": "1928m", "currency": "RON", "date": "Monday, February 16, 2026", "date_key": "2026-02-16", "demand": "477m", "demand_raw": 476.7, "eur_ron_fx": null, "event_date": "2026-02-18", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": 366.7, "maturity_date": "2040-07-30", "max": "6.65", "max_yield_raw": 6.65, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "367m", "sson": "55m", "sup_alloc": "55m"}, {"amount_mm": 700, "avg": "5.87", "avg_yield_raw": 5.87, "bnr_matched": true, "bond": "ROMGB Apr-28", "coupon": 6.3, "cum": "1956m", "currency": "RON", "date": "Thursday, February 19, 2026", "date_key": "2026-02-19", "demand": "1678m", "demand_raw": 1678, "eur_ron_fx": null, "event_date": "2026-02-23", "instrument": "BOND", "isin": "ROCDG04X8WJ7", "issued_raw": 810, "maturity_date": "2028-04-26", "max": "5.87", "max_yield_raw": 5.87, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "700m", "sold": "810m", "sson": "122m", "sup_alloc": "40m"}, {"amount_mm": 600, "avg": "6.28", "avg_yield_raw": 6.28, "bnr_matched": true, "bond": "ROMGB Oct-33", "coupon": 7.2, "cum": "2219m", "currency": "RON", "date": "Monday, February 23, 2026", "date_key": "2026-02-23", "demand": "1243m", "demand_raw": 1243, "eur_ron_fx": null, "event_date": "2026-02-25", "instrument": "BOND", "isin": "ROWLVEJ2A207", "issued_raw": 863, "maturity_date": "2033-10-30", "max": "6.28", "max_yield_raw": 6.28, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "863m", "sson": "130m", "sup_alloc": "130m"}, {"amount_mm": 400, "avg": "6.21", "avg_yield_raw": 6.21, "bnr_matched": true, "bond": "ROMGB Jul-34", "coupon": 7.1, "cum": "2254m", "currency": "RON", "date": "Thursday, February 26, 2026", "date_key": "2026-02-26", "demand": "1252m", "demand_raw": 1252.3, "eur_ron_fx": null, "event_date": "2026-03-02", "instrument": "BOND", "isin": "ROTM7EDD92S2", "issued_raw": 500, "maturity_date": "2034-07-31", "max": "6.21", "max_yield_raw": 6.21, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "500m", "sson": "75m", "sup_alloc": "10m"}], "warnings": []}, "2026-03": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-03", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 800, "avg": "6.08", "avg_yield_raw": 6.08, "bnr_matched": true, "bond": "ROMGB Jul-30", "coupon": 6.85, "cum": "-439m", "currency": "RON", "date": "Monday, March 2, 2026", "date_key": "2026-03-02", "demand": "650m", "demand_raw": 650, "eur_ron_fx": null, "event_date": "2026-03-04", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": 425, "maturity_date": "2030-07-29", "max": "6.09", "max_yield_raw": 6.09, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "800m", "sold": "425m", "sson": "64m", "sup_alloc": "0m"}, {"amount_mm": 400, "avg": "6.64", "avg_yield_raw": 6.64, "bnr_matched": true, "bond": "ROMGB Jul-40", "coupon": 7.25, "cum": "-355m", "currency": "RON", "date": "Monday, March 2, 2026", "date_key": "2026-03-02", "demand": "1120m", "demand_raw": 1120.3, "eur_ron_fx": null, "event_date": "2026-03-04", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": 569, "maturity_date": "2040-07-30", "max": "6.64", "max_yield_raw": 6.64, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "569m", "sson": "85m", "sup_alloc": "0m"}, {"amount_mm": 500, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMGB Apr-27", "coupon": 7.4, "cum": "-855m", "currency": "RON", "date": "Thursday, March 5, 2026", "date_key": "2026-03-05", "demand": "814m", "demand_raw": 814, "eur_ron_fx": null, "event_date": "2026-03-09", "instrument": "BOND", "isin": "RO45DLJ4EE76", "issued_raw": 0, "maturity_date": "2027-04-28", "max": "rejected", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "0m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMGB Oct-29", "coupon": 6.75, "cum": "-1355m", "currency": "RON", "date": "Monday, March 9, 2026", "date_key": "2026-03-09", "demand": "505m", "demand_raw": 505, "eur_ron_fx": null, "event_date": "2026-03-11", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 0, "maturity_date": "2029-10-29", "max": "rejected", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "0m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMGB Oct-33", "coupon": 7.2, "cum": "-1855m", "currency": "RON", "date": "Thursday, March 12, 2026", "date_key": "2026-03-12", "demand": "364m", "demand_raw": 364, "eur_ron_fx": null, "event_date": "2026-03-16", "instrument": "BOND", "isin": "ROWLVEJ2A207", "issued_raw": 0, "maturity_date": "2033-10-30", "max": "rejected", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "0m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMTB 15/03/2027", "coupon": null, "cum": "-2355m", "currency": "RON", "date": "Thursday, March 12, 2026", "date_key": "2026-03-12", "demand": "863m", "demand_raw": 862.9, "eur_ron_fx": null, "event_date": "2026-03-16", "instrument": "TBILL", "isin": "ROJGOB4Q2PI7", "issued_raw": 0, "maturity_date": "2027-03-15", "max": "rejected", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "0m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMGB Jul-28", "coupon": 6, "cum": "-2855m", "currency": "RON", "date": "Monday, March 16, 2026", "date_key": "2026-03-16", "demand": "150m", "demand_raw": 150, "eur_ron_fx": null, "event_date": "2026-03-18", "instrument": "BOND", "isin": "ROBBQY3VGZK4", "issued_raw": 0, "maturity_date": "2028-07-26", "max": "rejected", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "0m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 600, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMGB Jul-31", "coupon": 7.65, "cum": "-3455m", "currency": "RON", "date": "Monday, March 16, 2026", "date_key": "2026-03-16", "demand": "150m", "demand_raw": 150, "eur_ron_fx": null, "event_date": "2026-03-18", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 0, "maturity_date": "2031-07-27", "max": "rejected", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "0m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 600, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMGB Apr-35", "coupon": 6.75, "cum": "-4055m", "currency": "RON", "date": "Thursday, March 19, 2026", "date_key": "2026-03-19", "demand": "320m", "demand_raw": 320.5, "eur_ron_fx": null, "event_date": "2026-03-23", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 0, "maturity_date": "2035-04-25", "max": "rejected", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "0m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 400, "avg": "6.44", "avg_yield_raw": 6.44, "bnr_matched": true, "bond": "ROMTB 24/03/2027", "coupon": null, "cum": "-4055m", "currency": "RON", "date": "Monday, March 23, 2026", "date_key": "2026-03-23", "demand": "1277m", "demand_raw": 1277.2, "eur_ron_fx": null, "event_date": "2026-03-25", "instrument": "TBILL", "isin": "ROUAPOBUJ7S2", "issued_raw": 400, "maturity_date": "2027-03-24", "max": "6.44", "max_yield_raw": 6.44, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "400m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 400, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMGB Feb-29", "coupon": 5, "cum": "-4455m", "currency": "RON", "date": "Thursday, March 26, 2026", "date_key": "2026-03-26", "demand": "300m", "demand_raw": 300, "eur_ron_fx": null, "event_date": "2026-03-30", "instrument": "BOND", "isin": "ROVRZSEM43E4", "issued_raw": 0, "maturity_date": "2029-02-12", "max": "rejected", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "0m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 400, "avg": "7.04", "avg_yield_raw": 7.04, "bnr_matched": true, "bond": "ROMGB Apr-30", "coupon": 8, "cum": "-4499m", "currency": "RON", "date": "Monday, March 30, 2026", "date_key": "2026-03-30", "demand": "471m", "demand_raw": 471, "eur_ron_fx": null, "event_date": "2026-04-01", "instrument": "BOND", "isin": "ROXL7LT7QZ66", "issued_raw": 356, "maturity_date": "2030-04-29", "max": "7.05", "max_yield_raw": 7.05, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "356m", "sson": "53m", "sup_alloc": "53m"}], "warnings": []}, "2026-05": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-05", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 500, "avg": "7.05", "avg_yield_raw": 7.05, "bond": "ROMGB Jul-31", "cum": "94m", "currency": "RON", "date": "Monday, May 4, 2026", "date_key": "2026-05-04", "demand": "1474m", "demand_raw": 1473.7, "event_date": "2026-05-06", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 628.7, "maturity_date": null, "max": "7.05", "max_yield_raw": 7.05, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "629m", "sson": "94m", "sup_alloc": "60m"}, {"amount_mm": 500, "avg": "6.11", "avg_yield_raw": 6.11, "bond": "ROMTB 10/05/2027", "cum": "787m", "currency": "RON", "date": "Thursday, May 7, 2026", "date_key": "2026-05-07", "demand": "1500m", "demand_raw": 1499.7, "event_date": "2026-05-11", "instrument": "TBILL", "isin": null, "issued_raw": 1192.6, "maturity_date": "2027-05-10", "max": "6.12", "max_yield_raw": 6.12, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "1193m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 400, "avg": "6.86", "avg_yield_raw": 6.86, "bond": "ROMGB Jul-33", "cum": "1057m", "currency": "RON", "date": "Monday, May 11, 2026", "date_key": "2026-05-11", "demand": "1182m", "demand_raw": 1182.1, "event_date": "2026-05-13", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 669.6, "maturity_date": null, "max": "6.87", "max_yield_raw": 6.87, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "670m", "sson": "100m", "sup_alloc": "100m"}, {"amount_mm": 200, "avg": "3.64", "avg_yield_raw": 3.64, "bond": "ROMGB May-28 EUR", "cum": "1638m", "currency": "EUR", "date": "Wednesday, May 13, 2026", "date_key": "2026-05-13", "demand": "792m", "demand_raw": 791.7, "eur_ron_fx": 5.196665750664102, "event_date": "2026-05-15", "fx_month": "2026-05", "instrument": "BOND", "isin": "ROJ5G0VNJI67", "issued_raw": 780.7, "maturity_date": null, "max": "3.65", "max_yield_raw": 3.65, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "200m", "sold": "781m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 400, "avg": "6.65", "avg_yield_raw": 6.65, "bond": "ROMGB Jul-30", "cum": "1804m", "currency": "RON", "date": "Thursday, May 14, 2026", "date_key": "2026-05-14", "demand": "1367m", "demand_raw": 1367.3, "event_date": "2026-05-18", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": 665.6, "maturity_date": null, "max": "6.66", "max_yield_raw": 6.66, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "666m", "sson": "100m", "sup_alloc": "0m"}, {"amount_mm": 500, "avg": "6.01", "avg_yield_raw": 6.01, "bond": "ROMTB 23/11/2026", "cum": "3386m", "currency": "RON", "date": "Thursday, May 14, 2026", "date_key": "2026-05-14", "demand": "2518m", "demand_raw": 2518, "event_date": "2026-05-18", "instrument": "TBILL", "isin": null, "issued_raw": 2082.2, "maturity_date": "2026-11-23", "max": "6.02", "max_yield_raw": 6.02, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "2082m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 400, "avg": "6.98", "avg_yield_raw": 6.98, "bond": "ROMGB Jul-34", "cum": "3386m", "currency": "RON", "date": "Monday, May 18, 2026", "date_key": "2026-05-18", "demand": "1026m", "demand_raw": 1026.2, "event_date": "2026-05-20", "instrument": "BOND", "isin": "ROTM7EDD92S2", "issued_raw": 400, "maturity_date": null, "max": "6.98", "max_yield_raw": 6.98, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "400m", "sson": "60m", "sup_alloc": "60m"}, {"amount_mm": 400, "avg": "6.38", "avg_yield_raw": 6.38, "bond": "ROMGB Apr-28", "cum": "3906m", "currency": "RON", "date": "Thursday, May 21, 2026", "date_key": "2026-05-21", "demand": "1706m", "demand_raw": 1705.7, "event_date": "2026-05-25", "instrument": "BOND", "isin": "ROCDG04X8WJ7", "issued_raw": 920, "maturity_date": null, "max": "6.38", "max_yield_raw": 6.38, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "920m", "sson": "138m", "sup_alloc": "138m"}, {"amount_mm": 400, "avg": "6.96", "avg_yield_raw": 6.96, "bond": "ROMGB Apr-35", "cum": "4069m", "currency": "RON", "date": "Thursday, May 21, 2026", "date_key": "2026-05-21", "demand": "1380m", "demand_raw": 1379.6, "event_date": "2026-05-25", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 563, "maturity_date": null, "max": "6.96", "max_yield_raw": 6.96, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "563m", "sson": "84m", "sup_alloc": "84m"}, {"amount_mm": 400, "avg": "6.83", "avg_yield_raw": 6.83, "bond": "ROMGB Oct-33", "cum": "4656m", "currency": "RON", "date": "Monday, May 25, 2026", "date_key": "2026-05-25", "demand": "1581m", "demand_raw": 1581, "event_date": "2026-05-27", "instrument": "BOND", "isin": "ROWLVEJ2A207", "issued_raw": 986.9, "maturity_date": null, "max": "6.84", "max_yield_raw": 6.84, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "987m", "sson": "148m", "sup_alloc": "148m"}, {"amount_mm": 400, "avg": "6.54", "avg_yield_raw": 6.54, "bond": "ROMGB Oct-29", "cum": "5319m", "currency": "RON", "date": "Thursday, May 28, 2026", "date_key": "2026-05-28", "demand": "1409m", "demand_raw": 1409.3, "event_date": "2026-06-02", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 1063, "maturity_date": null, "max": "6.54", "max_yield_raw": 6.54, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "400m", "sold": "1063m", "sson": "160m", "sup_alloc": "160m"}, {"amount_mm": 300, "avg": "6.97", "avg_yield_raw": 6.97, "bond": "ROMGB Feb-38", "cum": "5438m", "currency": "RON", "date": "Thursday, May 28, 2026", "date_key": "2026-05-28", "demand": "627m", "demand_raw": 627, "event_date": "2026-06-02", "instrument": "BOND", "isin": "RO0DU3PR9NF9", "issued_raw": 452, "maturity_date": null, "max": "6.97", "max_yield_raw": 6.97, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "300m", "sold": "452m", "sson": "68m", "sup_alloc": "35m"}], "warnings": []}, "2026-06": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-06", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 700, "avg": "6.84", "avg_yield_raw": 6.84, "bond": "ROMGB Jul-33", "cum": "373m", "currency": "RON", "date": "Thursday, June 4, 2026", "date_key": "2026-06-04", "demand": "1588m", "demand_raw": 1587.7, "event_date": "2026-06-08", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 1072.7, "maturity_date": null, "max": "6.85", "max_yield_raw": 6.85, "mm_rejected": "60", "nc_accepted": "175", "nc_bids": "332", "rejected_avg": "6.680", "scheduled": "700m", "sold": "1073m", "sson": "161m", "sup_alloc": "161m"}, {"amount_mm": 1000, "avg": "6.11", "avg_yield_raw": 6.11, "bond": "ROMTB 31/05/2027", "cum": "508m", "currency": "RON", "date": "Thursday, June 4, 2026", "date_key": "2026-06-04", "demand": "1323m", "demand_raw": 1323.1, "event_date": "2026-06-08", "instrument": "TBILL", "isin": "RON93UFVTBJ6", "issued_raw": 1134.6, "maturity_date": "2027-05-31", "max": "6.14", "max_yield_raw": 6.14, "mm_rejected": "188", "nc_accepted": "0", "nc_bids": "-", "rejected_avg": "6.162", "scheduled": "1000m", "sold": "1135m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 700, "avg": "6.57", "avg_yield_raw": 6.57, "bond": "ROMGB Oct-29", "cum": "528m", "currency": "RON", "date": "Monday, June 8, 2026", "date_key": "2026-06-08", "demand": "1384m", "demand_raw": 1384.5, "event_date": "2026-06-10", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 847.5, "maturity_date": null, "max": "6.57", "max_yield_raw": 6.57, "mm_rejected": "360", "nc_accepted": "87", "nc_bids": "87", "rejected_avg": "6.473", "scheduled": "700m", "sold": "848m", "sson": "127m", "sup_alloc": "0m"}, {"amount_mm": 700, "avg": "6.25", "avg_yield_raw": 6.25, "bond": "ROMGB Jul-27", "cum": "676m", "currency": "RON", "date": "Thursday, June 11, 2026", "date_key": "2026-06-11", "demand": "1338m", "demand_raw": 1337.5, "event_date": "2026-06-15", "instrument": "BOND", "isin": "RO1227DBN011", "issued_raw": 847.5, "maturity_date": null, "max": "6.26", "max_yield_raw": 6.26, "mm_rejected": "490", "nc_accepted": "58", "nc_bids": "58", "rejected_avg": "6.281", "scheduled": "700m", "sold": "848m", "sson": "127m", "sup_alloc": "127m"}, {"amount_mm": 700, "avg": "6.59", "avg_yield_raw": 6.59, "bond": "ROMGB Jul-30", "cum": "875m", "currency": "RON", "date": "Monday, June 15, 2026", "date_key": "2026-06-15", "demand": "1355m", "demand_raw": 1355.1, "event_date": "2026-06-17", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": 975.1, "maturity_date": null, "max": "6.6", "max_yield_raw": 6.6, "mm_rejected": "255", "nc_accepted": "196", "nc_bids": "196", "rejected_avg": "6.552", "scheduled": "700m", "sold": "975m", "sson": "146m", "sup_alloc": "70m"}, {"amount_mm": 400, "avg": "7.01", "avg_yield_raw": 7.01, "bond": "ROMGB Jul-40", "cum": "855m", "currency": "RON", "date": "Thursday, June 18, 2026", "date_key": "2026-06-18", "demand": "490m", "demand_raw": 489.5, "event_date": "2026-06-22", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": 429.5, "maturity_date": null, "max": "7.02", "max_yield_raw": 7.02, "mm_rejected": "60", "nc_accepted": "43", "nc_bids": "43", "rejected_avg": "7.039", "scheduled": "400m", "sold": "430m", "sson": "64m", "sup_alloc": "15m"}, {"amount_mm": 700, "avg": "6.65", "avg_yield_raw": 6.65, "bond": "ROMGB Jul-31", "cum": "777m", "currency": "RON", "date": "Monday, June 22, 2026", "date_key": "2026-06-22", "demand": "1010m", "demand_raw": 1009.8, "event_date": "2026-06-24", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 719.8, "maturity_date": null, "max": "6.67", "max_yield_raw": 6.67, "mm_rejected": "290", "nc_accepted": "37", "nc_bids": "37", "rejected_avg": "6.689", "scheduled": "700m", "sold": "720m", "sson": "108m", "sup_alloc": "10m"}, {"amount_mm": 500, "avg": "6.9", "avg_yield_raw": 6.9, "bond": "ROMGB Oct-36", "cum": "801m", "currency": "RON", "date": "Monday, June 22, 2026", "date_key": "2026-06-22", "demand": "626m", "demand_raw": 626.5, "event_date": "2026-06-24", "instrument": "BOND", "isin": "RO3WE4HG1QE2", "issued_raw": 586.5, "maturity_date": null, "max": "6.91", "max_yield_raw": 6.91, "mm_rejected": "40", "nc_accepted": "60", "nc_bids": "60", "rejected_avg": "6.935", "scheduled": "500m", "sold": "586m", "sson": "88m", "sup_alloc": "25m"}, {"amount_mm": 1000, "avg": "6.23", "avg_yield_raw": 6.23, "bond": "ROMGB Jul-28", "cum": "1396m", "currency": "RON", "date": "Thursday, June 25, 2026", "date_key": "2026-06-25", "demand": "2163m", "demand_raw": 2162.9, "event_date": "2026-06-29", "instrument": "BOND", "isin": "ROP40KW7AAJ5", "issued_raw": 1595, "maturity_date": null, "max": "6.24", "max_yield_raw": 6.24, "mm_rejected": "256", "nc_accepted": "64", "nc_bids": "64", "rejected_avg": "6.273", "scheduled": "1000m", "sold": "1595m", "sson": "239m", "sup_alloc": "239m"}, {"amount_mm": 700, "avg": "6.69", "avg_yield_raw": 6.69, "bond": "ROMGB Apr-35", "cum": "1599m", "currency": "RON", "date": "Thursday, June 25, 2026", "date_key": "2026-06-25", "demand": "2082m", "demand_raw": 2082.1, "event_date": "2026-06-29", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 903.5, "maturity_date": null, "max": "6.7", "max_yield_raw": 6.7, "mm_rejected": "15", "nc_accepted": "8", "nc_bids": "8", "rejected_avg": "6.691", "scheduled": "700m", "sold": "904m", "sson": "136m", "sup_alloc": "136m"}, {"amount_mm": 500, "avg": "6.89", "avg_yield_raw": 6.89, "bond": "ROMGB Feb-38", "cum": "1504m", "currency": "RON", "date": "Monday, June 29, 2026", "date_key": "2026-06-29", "demand": "552m", "demand_raw": 552.2, "event_date": "2026-07-01", "instrument": "BOND", "isin": "RO0DU3PR9NF9", "issued_raw": 435, "maturity_date": null, "max": "6.9", "max_yield_raw": 6.9, "mm_rejected": "75", "nc_accepted": "125", "nc_bids": "167", "rejected_avg": "6.919", "scheduled": "500m", "sold": "435m", "sson": "65m", "sup_alloc": "35m"}], "warnings": []}, "2026-07": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-07", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 700, "avg": "6.65", "avg_yield_raw": 6.65, "bond": "ROMGB Jul-33", "cum": "196m", "currency": "RON", "date": "Thursday, July 2, 2026", "date_key": "2026-07-02", "demand": "1114m", "demand_raw": 1113.7, "event_date": "2026-07-06", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 896.5, "maturity_date": null, "max": "6.65", "max_yield_raw": 6.65, "mm_rejected": "60", "nc_accepted": "175", "nc_bids": "332", "rejected_avg": "6.675", "scheduled": "700m", "sold": "896m", "sson": "134m", "sup_alloc": "134m"}, {"amount_mm": 1000, "avg": "6.08", "avg_yield_raw": 6.08, "bond": "ROMTB 28/06/2027", "cum": "567m", "currency": "RON", "date": "Thursday, July 2, 2026", "date_key": "2026-07-02", "demand": "1859m", "demand_raw": 1859.1, "event_date": "2026-07-06", "instrument": "TBILL", "isin": "RO7YI7LWA1M7", "issued_raw": 1370.6, "maturity_date": "2027-06-28", "max": "6.09", "max_yield_raw": 6.09, "mm_rejected": "488", "nc_accepted": "0", "nc_bids": "-", "rejected_avg": "6.110", "scheduled": "1000m", "sold": "1371m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 800, "avg": "6.45", "avg_yield_raw": 6.45, "bond": "ROMGB Oct-29", "cum": "879m", "currency": "RON", "date": "Monday, July 6, 2026", "date_key": "2026-07-06", "demand": "1472m", "demand_raw": 1471.9, "event_date": "2026-07-08", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 1111.9, "maturity_date": null, "max": "6.45", "max_yield_raw": 6.45, "mm_rejected": "360", "nc_accepted": "87", "nc_bids": "87", "rejected_avg": "6.469", "scheduled": "800m", "sold": "1112m", "sson": "167m", "sup_alloc": "167m"}, {"amount_mm": 700, "avg": "6.65", "avg_yield_raw": 6.65, "bond": "ROMGB Apr-35", "cum": "598m", "currency": "RON", "date": "Monday, July 6, 2026", "date_key": "2026-07-06", "demand": "478m", "demand_raw": 478.3, "event_date": "2026-07-08", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 463.3, "maturity_date": null, "max": "6.67", "max_yield_raw": 6.67, "mm_rejected": "15", "nc_accepted": "8", "nc_bids": "8", "rejected_avg": "6.690", "scheduled": "700m", "sold": "463m", "sson": "70m", "sup_alloc": "25m"}, {"amount_mm": 800, "avg": "6.25", "avg_yield_raw": 6.25, "bond": "ROMGB Jul-28", "cum": "732m", "currency": "RON", "date": "Thursday, July 9, 2026", "date_key": "2026-07-09", "demand": "1190m", "demand_raw": 1189.6, "event_date": "2026-07-13", "instrument": "BOND", "isin": "ROP40KW7AAJ5", "issued_raw": 934, "maturity_date": null, "max": "6.26", "max_yield_raw": 6.26, "mm_rejected": "256", "nc_accepted": "64", "nc_bids": "64", "rejected_avg": "6.274", "scheduled": "800m", "sold": "934m", "sson": "140m", "sup_alloc": "140m"}, {"amount_mm": 800, "avg": "6.52", "avg_yield_raw": 6.52, "bond": "ROMGB Jul-30", "cum": "677m", "currency": "RON", "date": "Monday, July 13, 2026", "date_key": "2026-07-13", "demand": "1132m", "demand_raw": 1132, "event_date": "2026-07-15", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": 877, "maturity_date": null, "max": "6.53", "max_yield_raw": 6.53, "mm_rejected": "255", "nc_accepted": "196", "nc_bids": "196", "rejected_avg": "6.552", "scheduled": "800m", "sold": "877m", "sson": "132m", "sup_alloc": "0m"}, {"amount_mm": 800, "avg": "6.26", "avg_yield_raw": 6.26, "bond": "ROMGB Apr-28", "cum": "585m", "currency": "RON", "date": "Thursday, July 16, 2026", "date_key": "2026-07-16", "demand": "943m", "demand_raw": 943, "event_date": "2026-07-20", "instrument": "BOND", "isin": "ROCDG04X8WJ7", "issued_raw": 708, "maturity_date": null, "max": "6.28", "max_yield_raw": 6.28, "mm_rejected": "235", "nc_accepted": "6", "nc_bids": "6", "rejected_avg": "6.290", "scheduled": "800m", "sold": "708m", "sson": "106m", "sup_alloc": "106m"}, {"amount_mm": 400, "avg": "6.78", "avg_yield_raw": 6.78, "bond": "ROMGB Jul-34", "cum": "389m", "currency": "RON", "date": "Thursday, July 16, 2026", "date_key": "2026-07-16", "demand": "250m", "demand_raw": 250.3, "event_date": "2026-07-20", "instrument": "BOND", "isin": "ROTM7EDD92S2", "issued_raw": 240.3, "maturity_date": null, "max": "6.8", "max_yield_raw": 6.8, "mm_rejected": "10", "nc_accepted": "2", "nc_bids": "2", "rejected_avg": "6.820", "scheduled": "400m", "sold": "240m", "sson": "36m", "sup_alloc": "0m"}, {"amount_mm": 200, "avg": "6.9", "avg_yield_raw": 6.9, "bond": "ROMGB Oct-36", "cum": "417m", "currency": "RON", "date": "Monday, July 20, 2026", "date_key": "2026-07-20", "demand": "520m", "demand_raw": 520.5, "event_date": "2026-07-22", "instrument": "BOND", "isin": "RO3WE4HG1QE2", "issued_raw": 228.5, "maturity_date": null, "max": "6.9", "max_yield_raw": 6.9, "mm_rejected": "292", "nc_accepted": "0", "nc_bids": "0", "rejected_avg": "6.918", "scheduled": "200m", "sold": "228m", "sson": "34m", "sup_alloc": "34m"}, {"amount_mm": 800, "avg": "6.48", "avg_yield_raw": 6.48, "bond": "ROMGB Apr-29", "cum": "419m", "currency": "RON", "date": "Thursday, July 23, 2026", "date_key": "2026-07-23", "demand": "972m", "demand_raw": 972.2, "event_date": "2026-07-27", "instrument": "BOND", "isin": "ROJVM8ELBDU4", "issued_raw": 802.2, "maturity_date": null, "max": "6.49", "max_yield_raw": 6.49, "mm_rejected": "170", "nc_accepted": "37", "nc_bids": "37", "rejected_avg": "6.507", "scheduled": "800m", "sold": "802m", "sson": "120m", "sup_alloc": "120m"}, {"amount_mm": 700, "avg": "6.64", "avg_yield_raw": 6.64, "bond": "ROMGB Jul-31", "cum": "419m", "currency": "RON", "date": "Monday, July 27, 2026", "date_key": "2026-07-27", "demand": "985m", "demand_raw": 985.1, "event_date": "2026-07-29", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 700, "maturity_date": null, "max": "6.65", "max_yield_raw": 6.65, "mm_rejected": "285", "nc_accepted": "160", "nc_bids": "160", "rejected_avg": "6.651", "scheduled": "700m", "sold": "700m", "sson": "105m", "sup_alloc": "105m"}, {"amount_mm": 200, "avg": "7.07", "avg_yield_raw": 7.07, "bond": "ROMGB Jul-40", "cum": "555m", "currency": "RON", "date": "Thursday, July 30, 2026", "date_key": "2026-07-30", "demand": "658m", "demand_raw": 658, "event_date": "2026-08-03", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": 336, "maturity_date": null, "max": "7.08", "max_yield_raw": 7.08, "mm_rejected": "290", "nc_accepted": "50", "nc_bids": "82", "rejected_avg": "7.094", "scheduled": "200m", "sold": "336m", "sson": "50m", "sup_alloc": "-"}], "warnings": []}, "2026-08": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-08", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 1000, "avg": "6.25", "avg_yield_raw": 6.25, "bond": "ROMGB Jul-28", "cum": "-21m", "currency": "RON", "date": "Monday, August 3, 2026", "date_key": "2026-08-03", "demand": "1339m", "demand_raw": 1339.3, "eur_ron_fx": null, "event_date": "2026-08-05", "instrument": "BOND", "isin": "ROP40KW7AAJ5", "issued_raw": 1099.3, "maturity_date": null, "max": "6.26", "max_yield_raw": 6.26, "mm_rejected": "240", "nc_accepted": "184", "nc_bids": "184", "rejected_avg": "6.279", "scheduled": "1000m", "sold": "1099m", "sson": "165m", "sup_alloc": "45m"}, {"amount_mm": 300, "avg": "7.02", "avg_yield_raw": 7.02, "bond": "ROMGB Oct-36", "cum": "-59m", "currency": "RON", "date": "Thursday, August 6, 2026", "date_key": "2026-08-06", "demand": "478m", "demand_raw": 478.5, "eur_ron_fx": null, "event_date": "2026-08-10", "instrument": "BOND", "isin": "RO3WE4HG1QE2", "issued_raw": 297, "maturity_date": null, "max": "7.03", "max_yield_raw": 7.03, "mm_rejected": "141", "nc_accepted": "75", "nc_bids": "116", "rejected_avg": "7.079", "scheduled": "300m", "sold": "297m", "sson": "45m", "sup_alloc": "10m"}, {"amount_mm": 600, "avg": "6.06", "avg_yield_raw": 6.06, "bond": "ROMTB 24/02/2027", "cum": "223m", "currency": "RON", "date": "Thursday, August 6, 2026", "date_key": "2026-08-06", "demand": "1319m", "demand_raw": 1318.9, "eur_ron_fx": null, "event_date": "2026-08-10", "instrument": "TBILL", "isin": "ROA03UZDWG16", "issued_raw": 881.6, "maturity_date": "2027-02-24", "max": "6.06", "max_yield_raw": 6.06, "mm_rejected": "437", "nc_accepted": "78", "nc_bids": "78", "rejected_avg": "6.086", "scheduled": "600m", "sold": "882m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 700, "avg": "6.82", "avg_yield_raw": 6.82, "bond": "ROMGB Apr-35", "cum": "226m", "currency": "RON", "date": "Monday, August 10, 2026", "date_key": "2026-08-10", "demand": "1797m", "demand_raw": 1797, "eur_ron_fx": null, "event_date": "2026-08-12", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 809.3, "maturity_date": null, "max": "6.83", "max_yield_raw": 6.83, "mm_rejected": "921", "nc_accepted": "175", "nc_bids": "242", "rejected_avg": "6.854", "scheduled": "700m", "sold": "809m", "sson": "121m", "sup_alloc": "15m"}, {"amount_mm": 200, "avg": "7.03", "avg_yield_raw": 7.03, "bond": "ROMGB Jul-40", "cum": "226m", "currency": "RON", "date": "Thursday, August 13, 2026", "date_key": "2026-08-13", "demand": "507m", "demand_raw": 507, "eur_ron_fx": null, "event_date": "2026-08-17", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": 200, "maturity_date": null, "max": "7.03", "max_yield_raw": 7.03, "mm_rejected": "307", "nc_accepted": "0", "nc_bids": "0", "rejected_avg": "7.045", "scheduled": "200m", "sold": "200m", "sson": "30m", "sup_alloc": "30m"}, {"amount_mm": 800, "avg": "6.09", "avg_yield_raw": 6.09, "bond": "ROMTB 28/07/2027", "cum": "356m", "currency": "RON", "date": "Thursday, August 13, 2026", "date_key": "2026-08-13", "demand": "988m", "demand_raw": 987.7, "eur_ron_fx": null, "event_date": "2026-08-17", "instrument": "TBILL", "isin": "RO5Y1LY7D1U4", "issued_raw": 929.7, "maturity_date": "2027-07-28", "max": "6.1", "max_yield_raw": 6.1, "mm_rejected": "58", "nc_accepted": "26", "nc_bids": "26", "rejected_avg": "6.130", "scheduled": "800m", "sold": "930m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 800, "avg": "6.65", "avg_yield_raw": 6.65, "bond": "ROMGB Jul-30", "cum": "266m", "currency": "RON", "date": "Monday, August 17, 2026", "date_key": "2026-08-17", "demand": "868m", "demand_raw": 868.2, "eur_ron_fx": null, "event_date": "2026-08-19", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": 800, "maturity_date": null, "max": "6.66", "max_yield_raw": 6.66, "mm_rejected": "68", "nc_accepted": "133", "nc_bids": "133", "rejected_avg": "6.673", "scheduled": "800m", "sold": "800m", "sson": "120m", "sup_alloc": "30m"}, {"amount_mm": 300, "avg": "3.97", "avg_yield_raw": 3.97, "bond": "ROMGB Jun-29 EUR", "cum": "894m", "currency": "EUR", "date": "Wednesday, August 19, 2026", "date_key": "2026-08-19", "demand": "436m", "demand_raw": 435.8, "eur_ron_fx": 5.245411348178515, "event_date": "2026-08-21", "fx_month": "2026-08", "instrument": "BOND", "isin": "ROMSXV88TOE9", "issued_raw": 419.8, "maturity_date": null, "max": "3.98", "max_yield_raw": 3.98, "mm_rejected": "16", "nc_accepted": "18", "nc_bids": "18", "rejected_avg": "4.006", "scheduled": "300m", "sold": "420m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 100, "avg": "3.23", "avg_yield_raw": 3.23, "bond": "ROMTB 28/06/2027 EUR", "cum": "899m", "currency": "EUR", "date": "Wednesday, August 19, 2026", "date_key": "2026-08-19", "demand": "182m", "demand_raw": 181.8, "eur_ron_fx": 5.245411348178515, "event_date": "2026-08-21", "fx_month": "2026-08", "instrument": "TBILL", "isin": "ROY7I8D6C5F8", "issued_raw": 100.9, "maturity_date": "2027-06-28", "max": "3.26", "max_yield_raw": 3.26, "mm_rejected": "47", "nc_accepted": "26", "nc_bids": "60", "rejected_avg": "3.293", "scheduled": "100m", "sold": "101m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 700, "avg": "6.87", "avg_yield_raw": 6.87, "bond": "ROMGB Jul-33", "cum": "718m", "currency": "RON", "date": "Thursday, August 20, 2026", "date_key": "2026-08-20", "demand": "605m", "demand_raw": 604.9, "eur_ron_fx": null, "event_date": "2026-08-24", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 539.8, "maturity_date": null, "max": "6.88", "max_yield_raw": 6.88, "mm_rejected": "40", "nc_accepted": "175", "nc_bids": "200", "rejected_avg": "6.898", "scheduled": "700m", "sold": "540m", "sson": "81m", "sup_alloc": "60m"}, {"amount_mm": 800, "avg": "6.7", "avg_yield_raw": 6.7, "bond": "ROMGB Jul-31", "cum": "793m", "currency": "RON", "date": "Monday, August 24, 2026", "date_key": "2026-08-24", "demand": "1048m", "demand_raw": 1048.4, "eur_ron_fx": null, "event_date": "2026-08-26", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 875, "maturity_date": null, "max": "6.72", "max_yield_raw": 6.72, "mm_rejected": "165", "nc_accepted": "200", "nc_bids": "208", "rejected_avg": "6.742", "scheduled": "800m", "sold": "875m", "sson": "131m", "sup_alloc": "131m"}, {"amount_mm": 800, "avg": "6.48", "avg_yield_raw": 6.48, "bond": "ROMGB Oct-29", "cum": "793m", "currency": "RON", "date": "Thursday, August 27, 2026", "date_key": "2026-08-27", "demand": "1316m", "demand_raw": 1315.9, "eur_ron_fx": null, "event_date": "2026-08-31", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 800, "maturity_date": null, "max": "6.49", "max_yield_raw": 6.49, "mm_rejected": "516", "nc_accepted": "113", "nc_bids": "113", "rejected_avg": "6.493", "scheduled": "800m", "sold": "800m", "sson": "120m", "sup_alloc": "120m"}, {"amount_mm": 500, "avg": "6.39", "avg_yield_raw": 6.39, "bond": "ROMGB Feb-29", "cum": "809m", "currency": "RON", "date": "Monday, August 31, 2026", "date_key": "2026-08-31", "demand": "1303m", "demand_raw": 1302.9, "eur_ron_fx": null, "event_date": "2026-09-02", "instrument": "BOND", "isin": "ROVRZSEM43E4", "issued_raw": 577.9, "maturity_date": null, "max": "6.4", "max_yield_raw": 6.4, "mm_rejected": "725", "nc_accepted": "86", "nc_bids": "86", "rejected_avg": "6.412", "scheduled": "500m", "sold": "578m", "sson": "87m", "sup_alloc": "25m"}], "warnings": []}, "2026-09": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-09", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 500, "avg": "7.09", "avg_yield_raw": 7.09, "bnr_matched": true, "bond": "ROMGB Oct-36", "cum": "0m", "currency": "RON", "date": "Thursday, September 3, 2026", "date_key": "2026-09-03", "demand": "656m", "demand_raw": 655.5, "eur_ron_fx": null, "event_date": "2026-09-07", "instrument": "BOND", "isin": "RO3WE4HG1QE2", "issued_raw": 500, "maturity_date": null, "max": "7.1", "max_yield_raw": 7.1, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "500m", "sson": "75m", "sup_alloc": "75m"}, {"amount_mm": 1000, "avg": "6.06", "avg_yield_raw": 6.06, "bnr_matched": true, "bond": "ROMTB 29/03/2027", "cum": "-142m", "currency": "RON", "date": "Thursday, September 3, 2026", "date_key": "2026-09-03", "demand": "945m", "demand_raw": 944.9, "eur_ron_fx": null, "event_date": "2026-09-07", "instrument": "TBILL", "isin": "ROZ3BUUO3TM0", "issued_raw": 857.9, "maturity_date": "2027-03-29", "max": "6.09", "max_yield_raw": 6.09, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1000m", "sold": "858m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 800, "avg": "6.77", "avg_yield_raw": 6.77, "bnr_matched": true, "bond": "ROMGB Jul-31", "cum": "-234m", "currency": "RON", "date": "Monday, September 7, 2026", "date_key": "2026-09-07", "demand": "865m", "demand_raw": 865, "eur_ron_fx": null, "event_date": "2026-09-09", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 780, "maturity_date": null, "max": "6.77", "max_yield_raw": 6.77, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "800m", "sold": "780m", "sson": "117m", "sup_alloc": "45m"}, {"amount_mm": 800, "avg": "6.54", "avg_yield_raw": 6.54, "bnr_matched": true, "bond": "ROMGB Oct-29", "cum": "-363m", "currency": "RON", "date": "Thursday, September 10, 2026", "date_key": "2026-09-10", "demand": "816m", "demand_raw": 816, "eur_ron_fx": null, "event_date": "2026-09-14", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 766, "maturity_date": null, "max": "6.55", "max_yield_raw": 6.55, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "800m", "sold": "766m", "sson": "115m", "sup_alloc": "20m"}, {"amount_mm": 800, "avg": "7.03", "avg_yield_raw": 7.03, "bnr_matched": true, "bond": "ROMGB Jul-33", "cum": "-490m", "currency": "RON", "date": "Monday, September 14, 2026", "date_key": "2026-09-14", "demand": "826m", "demand_raw": 826.5, "eur_ron_fx": null, "event_date": "2026-09-16", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 791.5, "maturity_date": null, "max": "7.05", "max_yield_raw": 7.05, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "800m", "sold": "792m", "sson": "119m", "sup_alloc": "0m"}, {"amount_mm": 1000, "avg": "6.12", "avg_yield_raw": 6.12, "bnr_matched": true, "bond": "ROMTB 15/09/2027", "cum": "-738m", "currency": "RON", "date": "Monday, September 14, 2026", "date_key": "2026-09-14", "demand": "913m", "demand_raw": 912.8, "eur_ron_fx": null, "event_date": "2026-09-16", "instrument": "TBILL", "isin": "ROXFX9W2S573", "issued_raw": 752.5, "maturity_date": "2027-09-15", "max": "6.14", "max_yield_raw": 6.14, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1000m", "sold": "752m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 800, "avg": "6.45", "avg_yield_raw": 6.45, "bnr_matched": true, "bond": "ROMGB Jul-28", "cum": "-1143m", "currency": "RON", "date": "Thursday, September 17, 2026", "date_key": "2026-09-17", "demand": "520m", "demand_raw": 520.1, "eur_ron_fx": null, "event_date": "2026-09-21", "instrument": "BOND", "isin": "ROP40KW7AAJ5", "issued_raw": 465.1, "maturity_date": null, "max": "6.46", "max_yield_raw": 6.46, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "800m", "sold": "465m", "sson": "70m", "sup_alloc": "0m"}, {"amount_mm": 500, "avg": "6.66", "avg_yield_raw": 6.66, "bnr_matched": true, "bond": "ROMGB Feb-29", "cum": "-1348m", "currency": "RON", "date": "Monday, September 21, 2026", "date_key": "2026-09-21", "demand": "436m", "demand_raw": 435.5, "eur_ron_fx": null, "event_date": "2026-09-23", "instrument": "BOND", "isin": "ROVRZSEM43E4", "issued_raw": 335.5, "maturity_date": null, "max": "6.67", "max_yield_raw": 6.67, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "336m", "sson": "50m", "sup_alloc": "10m"}, {"amount_mm": 500, "avg": "7.42", "avg_yield_raw": 7.42, "bnr_matched": true, "bond": "ROMGB Apr-35", "cum": "-1558m", "currency": "RON", "date": "Thursday, September 24, 2026", "date_key": "2026-09-24", "demand": "729m", "demand_raw": 728.6, "eur_ron_fx": null, "event_date": "2026-09-28", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 290, "maturity_date": null, "max": "7.43", "max_yield_raw": 7.43, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "290m", "sson": "44m", "sup_alloc": "44m"}, {"amount_mm": 500, "avg": "7.49", "avg_yield_raw": 7.49, "bnr_matched": true, "bond": "ROMGB Jul-40", "cum": "-1703m", "currency": "RON", "date": "Monday, September 28, 2026", "date_key": "2026-09-28", "demand": "642m", "demand_raw": 641.9, "eur_ron_fx": null, "event_date": "2026-09-30", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": 355, "maturity_date": null, "max": "7.5", "max_yield_raw": 7.5, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "355m", "sson": "53m", "sup_alloc": "53m"}], "warnings": []}, "2026-10": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-10", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 500, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMGB Jul-31", "cum": "-500m", "currency": "RON", "date": "Thursday, October 1, 2026", "date_key": "2026-10-01", "demand": "250m", "demand_raw": 250, "eur_ron_fx": null, "event_date": "2026-10-05", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 0, "maturity_date": null, "max": "rejected", "max_yield_raw": null, "mm_rejected": "250", "nc_accepted": "-", "nc_bids": "0", "rejected_avg": "7.451", "scheduled": "500m", "sold": "0m", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "6.98", "avg_yield_raw": 6.98, "bnr_matched": true, "bond": "ROMGB Jul-28", "cum": "-543m", "currency": "RON", "date": "Monday, October 5, 2026", "date_key": "2026-10-05", "demand": "1227m", "demand_raw": 1227, "eur_ron_fx": null, "event_date": "2026-10-07", "instrument": "BOND", "isin": "ROP40KW7AAJ5", "issued_raw": 532, "maturity_date": null, "max": "6.98", "max_yield_raw": 6.98, "mm_rejected": "695", "nc_accepted": "32", "nc_bids": "32", "rejected_avg": "7.014", "scheduled": "500m", "sold": "532m", "sson": "80m", "sup_alloc": "5m"}, {"amount_mm": 500, "avg": "7.18", "avg_yield_raw": 7.18, "bnr_matched": true, "bond": "ROMGB Oct-36", "cum": "-473m", "currency": "RON", "date": "Thursday, October 8, 2026", "date_key": "2026-10-08", "demand": "688m", "demand_raw": 688.5, "eur_ron_fx": null, "event_date": "2026-10-12", "instrument": "BOND", "isin": "RO3WE4HG1QE2", "issued_raw": 570.5, "maturity_date": null, "max": "7.19", "max_yield_raw": 7.19, "mm_rejected": "118", "nc_accepted": "50", "nc_bids": "50", "rejected_avg": "7.211", "scheduled": "500m", "sold": "570m", "sson": "86m", "sup_alloc": "86m"}, {"amount_mm": 500, "avg": "6.73", "avg_yield_raw": 6.73, "bnr_matched": true, "bond": "ROMTB 11/10/2027", "cum": "-473m", "currency": "RON", "date": "Thursday, October 8, 2026", "date_key": "2026-10-08", "demand": "673m", "demand_raw": 673.2, "eur_ron_fx": null, "event_date": "2026-10-12", "instrument": "TBILL", "isin": "ROZTA4WL3202", "issued_raw": 500, "maturity_date": "2027-10-11", "max": "6.75", "max_yield_raw": 6.75, "mm_rejected": "173", "nc_accepted": "85", "nc_bids": "85", "rejected_avg": "6.779", "scheduled": "500m", "sold": "500m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "7.14", "avg_yield_raw": 7.14, "bnr_matched": true, "bond": "ROMGB Jul-33", "cum": "-327m", "currency": "RON", "date": "Monday, October 12, 2026", "date_key": "2026-10-12", "demand": "995m", "demand_raw": 995, "eur_ron_fx": null, "event_date": "2026-10-14", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 695, "maturity_date": null, "max": "7.15", "max_yield_raw": 7.15, "mm_rejected": "300", "nc_accepted": "0", "nc_bids": "0", "rejected_avg": "7.164", "scheduled": "500m", "sold": "695m", "sson": "104m", "sup_alloc": "55m"}, {"amount_mm": 500, "avg": "6.81", "avg_yield_raw": 6.81, "bnr_matched": true, "bond": "ROMGB Oct-29", "cum": "145m", "currency": "RON", "date": "Thursday, October 15, 2026", "date_key": "2026-10-15", "demand": "2552m", "demand_raw": 2551.7, "eur_ron_fx": null, "event_date": "2026-10-19", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 971.7, "maturity_date": null, "max": "6.82", "max_yield_raw": 6.82, "mm_rejected": "1580", "nc_accepted": "72", "nc_bids": "72", "rejected_avg": "6.838", "scheduled": "500m", "sold": "972m", "sson": "146m", "sup_alloc": "146m"}, {"amount_mm": 500, "avg": "7.1", "avg_yield_raw": 7.1, "bnr_matched": true, "bond": "ROMGB Jul-40", "cum": "-161m", "currency": "RON", "date": "Monday, October 19, 2026", "date_key": "2026-10-19", "demand": "311m", "demand_raw": 311.3, "eur_ron_fx": null, "event_date": "2026-10-21", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": 193.8, "maturity_date": null, "max": "7.1", "max_yield_raw": 7.1, "mm_rejected": "287", "nc_accepted": "50", "nc_bids": "50", "rejected_avg": "7.549", "scheduled": "500m", "sold": "194m", "sson": "29m", "sup_alloc": "29m"}, {"amount_mm": 500, "avg": "6.61", "avg_yield_raw": 6.61, "bnr_matched": true, "bond": "ROMGB Feb-29", "cum": "147m", "currency": "RON", "date": "Thursday, October 22, 2026", "date_key": "2026-10-22", "demand": "2138m", "demand_raw": 2138.5, "eur_ron_fx": null, "event_date": "2026-10-26", "instrument": "BOND", "isin": "ROVRZSEM43E4", "issued_raw": 886.5, "maturity_date": null, "max": "6.61", "max_yield_raw": 6.61, "mm_rejected": "1252", "nc_accepted": "86", "nc_bids": "86", "rejected_avg": "6.671", "scheduled": "500m", "sold": "886m", "sson": "133m", "sup_alloc": "55m"}, {"amount_mm": 700, "avg": "6.68", "avg_yield_raw": 6.68, "bnr_matched": true, "bond": "ROMGB Jul-30", "cum": "-35m", "currency": "RON", "date": "Monday, October 26, 2026", "date_key": "2026-10-26", "demand": "939m", "demand_raw": 939, "eur_ron_fx": null, "event_date": "2026-10-28", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": 609, "maturity_date": null, "max": "6.68", "max_yield_raw": 6.68, "mm_rejected": "330", "nc_accepted": "9", "nc_bids": "9", "rejected_avg": "6.761", "scheduled": "700m", "sold": "609m", "sson": "91m", "sup_alloc": "0m"}, {"amount_mm": 500, "avg": "7.1", "avg_yield_raw": 7.1, "bnr_matched": true, "bond": "ROMGB Apr-35", "cum": "61m", "currency": "RON", "date": "Monday, October 26, 2026", "date_key": "2026-10-26", "demand": "716m", "demand_raw": 716, "eur_ron_fx": null, "event_date": "2026-10-28", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 596, "maturity_date": null, "max": "7.12", "max_yield_raw": 7.12, "mm_rejected": "120", "nc_accepted": "100", "nc_bids": "100", "rejected_avg": "7.148", "scheduled": "500m", "sold": "596m", "sson": "89m", "sup_alloc": "89m"}, {"amount_mm": 700, "avg": "rejected", "avg_yield_raw": 6.76, "bnr_matched": true, "bond": "ROMGB Jul-31", "cum": "76m", "currency": "RON", "date": "Thursday, October 29, 2026", "date_key": "2026-10-29", "demand": "785m", "demand_raw": 785, "eur_ron_fx": null, "event_date": "2026-11-02", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 715, "maturity_date": null, "max": "rejected", "max_yield_raw": 6.78, "mm_rejected": "250", "nc_accepted": "-", "nc_bids": "0", "rejected_avg": "7.446", "scheduled": "700m", "sold": "715m", "sson": "107m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "6.95", "avg_yield_raw": 6.95, "bnr_matched": true, "bond": "ROMGB Jul-33", "cum": "335m", "currency": "RON", "date": "Thursday, October 29, 2026", "date_key": "2026-10-29", "demand": "1499m", "demand_raw": 1499, "eur_ron_fx": null, "event_date": "2026-11-02", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 759, "maturity_date": null, "max": "6.96", "max_yield_raw": 6.96, "mm_rejected": "300", "nc_accepted": "0", "nc_bids": "0", "rejected_avg": "7.160", "scheduled": "500m", "sold": "759m", "sson": "114m", "sup_alloc": "-"}, {"amount_mm": 700, "avg": "6.16", "avg_yield_raw": 6.16, "bnr_matched": true, "bond": "ROMTB 24/05/2027", "cum": "747m", "currency": "RON", "date": "Thursday, October 29, 2026", "date_key": "2026-10-29", "demand": "1994m", "demand_raw": 1993.7, "eur_ron_fx": null, "event_date": "2026-11-02", "instrument": "TBILL", "isin": "RO1WS8J7X018", "issued_raw": 1112.4, "maturity_date": "2027-05-24", "max": "6.2", "max_yield_raw": 6.2, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "700m", "sold": "1112m", "sson": "-", "sup_alloc": "-"}], "warnings": []}, "2026-11": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-11", "pdf_messages": "", "romani": [{"bond": "4y EUR, 2y EUR, 12y G EUR", "currency": "EUR", "date_key": "2026-11-02", "demand": 7000.0, "fx_month": "2026-11", "id": "mx8yoka8", "issued": 4500.0, "ron_fx": 5.341036736948715}], "rows": [{"amount_mm": 1300, "avg": "6.55", "avg_yield_raw": 6.55, "bnr_matched": true, "bond": "ROMGB Jul-28", "coupon": 6.4, "cum": "794m", "currency": "RON", "date": "Monday, November 2, 2026", "date_key": "2026-11-02", "demand": "2642m", "demand_raw": 2642, "eur_ron_fx": null, "event_date": "2026-11-04", "instrument": "BOND", "isin": "ROP40KW7AAJ5", "issued_raw": 2317, "maturity_date": "2028-07-26", "max": "6.55", "max_yield_raw": 6.55, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1300m", "sold": "2317m", "sson": "348m", "sup_alloc": "125m"}, {"amount_mm": 500, "avg": "7.11", "avg_yield_raw": 7.11, "bnr_matched": true, "bond": "ROMGB Oct-36", "coupon": 6.9, "cum": "796m", "currency": "RON", "date": "Monday, November 2, 2026", "date_key": "2026-11-02", "demand": "682m", "demand_raw": 681.5, "eur_ron_fx": null, "event_date": "2026-11-04", "instrument": "BOND", "isin": "RO3WE4HG1QE2", "issued_raw": 501.5, "maturity_date": "2036-10-29", "max": "7.11", "max_yield_raw": 7.11, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "502m", "sson": "75m", "sup_alloc": "75m"}, {"amount_mm": 1000, "avg": "6.72", "avg_yield_raw": 6.72, "bnr_matched": true, "bond": "ROMGB Oct-31", "coupon": 7, "cum": "2073m", "currency": "RON", "date": "Thursday, November 5, 2026", "date_key": "2026-11-05", "demand": "2960m", "demand_raw": 2959.5, "eur_ron_fx": null, "event_date": "2026-11-09", "instrument": "BOND", "isin": "ROIREMO7E9L7", "issued_raw": 2355, "maturity_date": "2031-10-27", "max": "6.72", "max_yield_raw": 6.72, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1000m", "sold": "2355m", "sson": "353m", "sup_alloc": "275m"}, {"amount_mm": 1000, "avg": "6.16", "avg_yield_raw": 6.16, "bnr_matched": true, "bond": "ROMTB 28/10/2027", "coupon": null, "cum": "2040m", "currency": "RON", "date": "Thursday, November 5, 2026", "date_key": "2026-11-05", "demand": "1134m", "demand_raw": 1134.3, "eur_ron_fx": null, "event_date": "2026-11-09", "instrument": "TBILL", "isin": "ROZOAXICMLV1", "issued_raw": 966.6, "maturity_date": "2027-10-28", "max": "6.19", "max_yield_raw": 6.19, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1000m", "sold": "967m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 1300, "avg": "6.6", "avg_yield_raw": 6.6, "bnr_matched": true, "bond": "ROMGB Oct-29", "coupon": 6.75, "cum": "3366m", "currency": "RON", "date": "Monday, November 9, 2026", "date_key": "2026-11-09", "demand": "3056m", "demand_raw": 3056, "eur_ron_fx": null, "event_date": "2026-11-11", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": 2901, "maturity_date": "2029-10-29", "max": "6.6", "max_yield_raw": 6.6, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1300m", "sold": "2901m", "sson": "435m", "sup_alloc": "160m"}, {"amount_mm": 600, "avg": "6.89", "avg_yield_raw": 6.89, "bnr_matched": true, "bond": "ROMGB Jul-33", "coupon": 7.5, "cum": "3323m", "currency": "RON", "date": "Thursday, November 12, 2026", "date_key": "2026-11-12", "demand": "945m", "demand_raw": 945.1, "eur_ron_fx": null, "event_date": "2026-11-16", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": 655.1, "maturity_date": "2033-07-27", "max": "6.9", "max_yield_raw": 6.9, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "655m", "sson": "98m", "sup_alloc": "0m"}, {"amount_mm": 1000, "avg": "6.18", "avg_yield_raw": 6.18, "bnr_matched": true, "bond": "ROMTB 24/05/2027", "coupon": null, "cum": "2924m", "currency": "RON", "date": "Thursday, November 12, 2026", "date_key": "2026-11-12", "demand": "685m", "demand_raw": 684.7, "eur_ron_fx": null, "event_date": "2026-11-16", "instrument": "TBILL", "isin": "ROEMOC2AFLM0", "issued_raw": 600.7, "maturity_date": "2027-05-24", "max": "6.2", "max_yield_raw": 6.2, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "1000m", "sold": "601m", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 600, "avg": "6.81", "avg_yield_raw": 6.81, "bnr_matched": true, "bond": "ROMGB Jul-31", "coupon": 7.65, "cum": "2756m", "currency": "RON", "date": "Monday, November 16, 2026", "date_key": "2026-11-16", "demand": "537m", "demand_raw": 536.8, "eur_ron_fx": null, "event_date": "2026-11-18", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": 496.8, "maturity_date": "2031-07-27", "max": "6.83", "max_yield_raw": 6.83, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "497m", "sson": "75m", "sup_alloc": "10m"}, {"amount_mm": 500, "avg": "7.26", "avg_yield_raw": 7.26, "bnr_matched": true, "bond": "ROMGB Jul-40", "coupon": 7.25, "cum": "2650m", "currency": "RON", "date": "Thursday, November 19, 2026", "date_key": "2026-11-19", "demand": "460m", "demand_raw": 460.2, "eur_ron_fx": null, "event_date": "2026-11-23", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": 450.2, "maturity_date": "2040-07-30", "max": "7.28", "max_yield_raw": 7.28, "mm_rejected": "10", "nc_accepted": "100", "nc_bids": "100", "rejected_avg": "7.315", "scheduled": "500m", "sold": "450m", "sson": "68m", "sup_alloc": "11m"}, {"amount_mm": 600, "avg": "7.15", "avg_yield_raw": 7.15, "bnr_matched": true, "bond": "ROMGB Apr-35", "coupon": 6.75, "cum": "2878m", "currency": "RON", "date": "Monday, November 23, 2026", "date_key": "2026-11-23", "demand": "1113m", "demand_raw": 1113.1, "eur_ron_fx": null, "event_date": "2026-11-25", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": 828.1, "maturity_date": "2035-04-25", "max": "7.16", "max_yield_raw": 7.16, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "828m", "sson": "124m", "sup_alloc": "124m"}, {"amount_mm": 600, "avg": "rejected", "avg_yield_raw": null, "bnr_matched": true, "bond": "ROMGB Jul-30", "coupon": 6.85, "cum": "2278m", "currency": "RON", "date": "Wednesday, November 25, 2026", "date_key": "2026-11-25", "demand": "255m", "demand_raw": 255, "eur_ron_fx": null, "event_date": "2026-11-27", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": 0, "maturity_date": "2030-07-29", "max": "rejected", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "600m", "sold": "0m", "sson": "0m", "sup_alloc": "-"}], "warnings": []}, "2026-12": {"calendar_text": "", "cell_overrides": {}, "message": "", "month_key": "2026-12", "pdf_messages": "", "romani": [], "rows": [{"amount_mm": 500, "avg": "6.86", "avg_yield_raw": 6.86, "bnr_matched": true, "bond": "ROMGB Oct-31", "coupon": 7, "cum": "226m", "currency": "RON", "date": "Thursday, December 3, 2026", "date_key": "2026-12-03", "demand": "957m", "demand_raw": 956.6, "eur_ron_fx": null, "event_date": "2026-12-07", "instrument": "BOND", "isin": "ROIREMO7E9L7", "issued_raw": 760, "maturity_date": "2031-10-27", "max": "6.87", "max_yield_raw": 6.87, "mm_rejected": "195", "nc_accepted": "125", "nc_bids": "127", "rejected_avg": "6.882", "scheduled": "500m", "sold": "760m", "sson": "114m", "sson_demand_raw": 80, "sson_issued_raw": 80, "sson_target_raw": 114, "sup_alloc": "80m"}, {"amount_mm": 700, "avg": "6.33", "avg_yield_raw": 6.33, "bnr_matched": true, "bond": "ROMTB 24/11/2027", "coupon": null, "cum": "140m", "currency": "RON", "date": "Thursday, December 3, 2026", "date_key": "2026-12-03", "demand": "643m", "demand_raw": 642.7, "eur_ron_fx": null, "event_date": "2026-12-07", "instrument": "TBILL", "isin": "RO5WZ8NYWYZ1", "issued_raw": 614.4, "maturity_date": "2027-11-24", "max": "6.36", "max_yield_raw": 6.36, "mm_rejected": "28", "nc_accepted": "0", "nc_bids": "-", "rejected_avg": "6.396", "scheduled": "700m", "sold": "614m", "sson": "-", "sson_demand_raw": null, "sson_issued_raw": null, "sson_target_raw": null, "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Oct-29", "coupon": 6.75, "cum": "-", "currency": "RON", "date": "Monday, December 7, 2026", "date_key": "2026-12-07", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-09", "instrument": "BOND", "isin": "RON4D08H94V4", "issued_raw": null, "maturity_date": "2029-10-29", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 300, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Oct-36", "coupon": 6.9, "cum": "-", "currency": "RON", "date": "Monday, December 7, 2026", "date_key": "2026-12-07", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-09", "instrument": "BOND", "isin": "RO3WE4HG1QE2", "issued_raw": null, "maturity_date": "2036-10-29", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "300m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-33", "coupon": 7.5, "cum": "-", "currency": "RON", "date": "Thursday, December 10, 2026", "date_key": "2026-12-10", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-14", "instrument": "BOND", "isin": "ROPG9LZUB0O2", "issued_raw": null, "maturity_date": "2033-07-27", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 700, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMTB 21/06/2027", "coupon": null, "cum": "-", "currency": "RON", "date": "Thursday, December 10, 2026", "date_key": "2026-12-10", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-14", "instrument": "TBILL", "isin": "ROQPSLF4U3D7", "issued_raw": null, "maturity_date": "2027-06-21", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "700m", "sold": "-", "sson": "-", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-31", "coupon": 7.65, "cum": "-", "currency": "RON", "date": "Monday, December 14, 2026", "date_key": "2026-12-14", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-16", "instrument": "BOND", "isin": "ROOFOYB15203", "issued_raw": null, "maturity_date": "2031-07-27", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Apr-35", "coupon": 6.75, "cum": "-", "currency": "RON", "date": "Monday, December 14, 2026", "date_key": "2026-12-14", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-16", "instrument": "BOND", "isin": "RODFIUK7ZV55", "issued_raw": null, "maturity_date": "2035-04-25", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-28", "coupon": 6.4, "cum": "-", "currency": "RON", "date": "Thursday, December 17, 2026", "date_key": "2026-12-17", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-21", "instrument": "BOND", "isin": "ROP40KW7AAJ5", "issued_raw": null, "maturity_date": "2028-07-26", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 300, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-40", "coupon": 7.25, "cum": "-", "currency": "RON", "date": "Monday, December 21, 2026", "date_key": "2026-12-21", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-23", "instrument": "BOND", "isin": "RO677ZOKPGQ8", "issued_raw": null, "maturity_date": "2040-07-30", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "300m", "sold": "-", "sson": "0m", "sup_alloc": "-"}, {"amount_mm": 500, "avg": "-", "avg_yield_raw": null, "bnr_matched": false, "bond": "ROMGB Jul-30", "coupon": 6.85, "cum": "-", "currency": "RON", "date": "Monday, December 28, 2026", "date_key": "2026-12-28", "demand": "-", "demand_raw": null, "eur_ron_fx": null, "event_date": "2026-12-30", "instrument": "BOND", "isin": "ROYNCLHRHVV6", "issued_raw": null, "maturity_date": "2030-07-29", "max": "-", "max_yield_raw": null, "mm_rejected": "-", "nc_accepted": "-", "nc_bids": "-", "rejected_avg": "-", "scheduled": "500m", "sold": "-", "sson": "0m", "sup_alloc": "-"}], "warnings": []}}, "published_at": "04 Dec 2026 13:50"};
+        window.__auctionMemoryDoc = { current: null, months: {} };
+        window.__editMode = false;
+        window.__compactMode = false;
+        window.__romani = [];
+        window.__showRon = true;
+        window.__showFx = true;
+        document.addEventListener('DOMContentLoaded', paintAmountViewButtons);
+
+        // Per-row manual overrides keyed by date_key, e.g. { '2026-03-24': { demand: '500' } }
+        window.__cellOverrides = {};
+
+        function loadAuctionMemory() {
+            return (window.__auctionMemoryDoc && window.__auctionMemoryDoc.months) || {};
+        }
+
+        function loadCurrentSnapshot() {
+            return (window.__auctionMemoryDoc && window.__auctionMemoryDoc.current) || null;
+        }
+
+        async function fetchAuctionMemoryDoc() {
+            if (PUBLIC_DOC) {
+                window.__auctionMemoryDoc = PUBLIC_DOC;
+                return PUBLIC_DOC;
+            }
+            const r = await fetch('/api/auctions/memory');
+            const payload = await r.json();
+            if (!r.ok || payload.status !== 'ok') {
+                throw new Error(payload.message || 'Failed to load auctions memory');
+            }
+            window.__auctionMemoryDoc = payload.memory || { current: null, months: {} };
+            return window.__auctionMemoryDoc;
+        }
+
+        async function persistAuctionSnapshot(snapshot, options = {}) {
+            if (PUBLIC_DOC) return window.__auctionMemoryDoc;
+            const r = await fetch('/api/auctions/memory', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    snapshot,
+                    save_month: Boolean(options.saveMonth),
+                    update_saved_month: Boolean(options.updateSavedMonth),
+                }),
+            });
+            const payload = await r.json();
+            if (!r.ok || payload.status !== 'ok') {
+                throw new Error(payload.message || 'Failed to save auctions memory');
+            }
+            window.__auctionMemoryDoc = payload.memory || { current: null, months: {} };
+            return window.__auctionMemoryDoc;
+        }
+
+        function monthKeyFromRows(rows) {
+            if (!rows || !rows.length) return null;
+            const firstKey = rows.find(r => r && r.date_key)?.date_key || '';
+            const m = String(firstKey).match(/^(\d{4})-(\d{2})-/);
+            return m ? `${m[1]}-${m[2]}` : null;
+        }
+
+        function monthLabel(monthKey) {
+            if (!monthKey) return 'Unknown month';
+            const dt = new Date(`${monthKey}-01T00:00:00`);
+            if (Number.isNaN(dt.getTime())) return monthKey;
+            return dt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+        }
+
+        function monthKeysSorted() {
+            return Object.keys(loadAuctionMemory()).sort();
+        }
+
+        function getPreviousMonthKey(monthKey) {
+            const keys = monthKeysSorted();
+            const idx = keys.indexOf(monthKey);
+            if (idx <= 0) return null;
+            return keys[idx - 1];
+        }
+
+        function toDateSafe(s) {
+            if (!s) return null;
+            const dt = new Date(`${s}T00:00:00`);
+            return Number.isNaN(dt.getTime()) ? null : dt;
+        }
+
+        function inferMaturityDateFromRow(r) {
+            if (r.maturity_date) {
+                const dt = toDateSafe(String(r.maturity_date));
+                if (dt) return dt;
+            }
+
+            const bond = String(r.bond || '');
+
+            const tbillMatch = bond.match(/ROMTB\s+(\d{2})\/(\d{2})\/(\d{4})/i);
+            if (tbillMatch) {
+                const [_, dd, mm, yyyy] = tbillMatch;
+                return toDateSafe(`${yyyy}-${mm}-${dd}`);
+            }
+
+            const gbMatch = bond.match(/ROMGB\s+([A-Za-z]{3})-(\d{2})/i);
+            if (gbMatch) {
+                const mon = gbMatch[1].toLowerCase();
+                const yy = Number(gbMatch[2]);
+                const fullYear = 2000 + yy;
+                const monthMap = {
+                    jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+                    jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+                };
+                const m = monthMap[mon];
+                if (m != null) return new Date(fullYear, m, 15);
+            }
+
+            return null;
+        }
+
+        function maturityYears(row) {
+            const auctionDate = toDateSafe(row.date_key || '');
+            const maturityDate = inferMaturityDateFromRow(row);
+            if (!auctionDate || !maturityDate) return null;
+            const years = (maturityDate - auctionDate) / (365.25 * 24 * 3600 * 1000);
+            return Number.isFinite(years) && years >= 0 ? years : null;
+        }
+
+        // EUR ROMGBs and ROMTBs form one category instead of a maturity bucket.
+        const EUR_BUCKET = 'ROMGB EUR';
+
+        function bucketOrder(...analytics) {
+            const order = ['<1Y', '1-3Y', '3-7Y', '7-12Y', '12Y+', EUR_BUCKET, 'Unknown'];
+            return order.filter(b => b !== 'Unknown' || analytics.some(a => a && (a.buckets.Unknown || 0) > 0));
+        }
+
+        function bucketForYears(y) {
+            if (y == null) return 'Unknown';
+            if (y < 1) return '<1Y';
+            if (y < 3) return '1-3Y';
+            if (y < 7) return '3-7Y';
+            if (y < 12) return '7-12Y';
+            return '12Y+';
+        }
+
+        function computeMonthAnalytics(snapshot) {
+            const rows = (snapshot && snapshot.rows) || [];
+            const buckets = { '<1Y': 0, '1-3Y': 0, '3-7Y': 0, '7-12Y': 0, '12Y+': 0, [EUR_BUCKET]: 0, Unknown: 0 };
+            let planned = 0;
+            let sold = 0;
+            let weightedYearsAmt = 0;
+            let weightedBaseAmt = 0;
+            let auctionDays = new Set();
+
+            for (const r of rows) {
+                const fx = ronFx(r) || 1;
+                const rowPlanned = (parseM(r.scheduled) + (r.sson !== '-' ? parseM(r.sson) : 0)) * fx;
+                const rowSold = (parseM(r.sold) + (r.sup_alloc !== '-' ? parseM(r.sup_alloc) : 0)) * fx;
+
+                planned += rowPlanned;
+                sold += rowSold;
+                if (r.date_key) auctionDays.add(r.date_key);
+
+                const y = maturityYears(r);
+                const b = r.currency === 'EUR' ? EUR_BUCKET : bucketForYears(y);
+                buckets[b] = (buckets[b] || 0) + rowPlanned;
+                if (y != null && rowPlanned > 0) {
+                    weightedYearsAmt += y * rowPlanned;
+                    weightedBaseAmt += rowPlanned;
+                }
+            }
+
+            const exec = planned > 0 ? (sold / planned) : null;
+            const weightedYears = weightedBaseAmt > 0 ? (weightedYearsAmt / weightedBaseAmt) : null;
+
+            let romaniIssued = 0;
+            let romaniDemand = 0;
+            const romani = (snapshot && snapshot.romani) || [];
+            for (const e of romani) {
+                const fx = Number(e.ron_fx) > 0 ? Number(e.ron_fx) : 1;
+                romaniIssued += (Number(e.issued) || 0) * fx;
+                romaniDemand += (Number(e.demand) || 0) * fx;
+            }
+
+            return {
+                planned,
+                sold,
+                exec,
+                weightedYears,
+                auctionCount: rows.length,
+                auctionDays: auctionDays.size,
+                buckets,
+                romaniCount: romani.length,
+                romaniIssued,
+                romaniDemand,
+                fxNotes: fxNotes(rows, romani),
+            };
+        }
+
+        function fxLabel(currency, fx, fxMonth, ownMonth) {
+            if (!(fx > 0)) return `${currency}/RON rate missing, shown at face value`;
+            const from = fxMonth && fxMonth !== ownMonth ? ` (${monthLabel(fxMonth)} rate)` : '';
+            return `${currency}/RON ${fx.toFixed(4)}${from}`;
+        }
+
+        function fxNotes(rows, romani) {
+            const notes = new Set();
+            for (const r of rows) {
+                if (r.currency === 'EUR') notes.add(fxLabel('EUR', Number(r.eur_ron_fx), r.fx_month, String(r.date_key || '').slice(0, 7)));
+            }
+            for (const e of romani) {
+                notes.add(fxLabel(e.currency, Number(e.ron_fx), e.fx_month, String(e.date_key || '').slice(0, 7)));
+            }
+            return [...notes];
+        }
+
+        function fmtSignedMm(v) {
+            if (!Number.isFinite(v)) return '-';
+            if (v > 0) return `+${Math.round(v)}m`;
+            if (v < 0) return `${Math.round(v)}m`;
+            return '0m';
+        }
+
+        function deltaClass(v) {
+            if (!Number.isFinite(v) || Math.abs(v) < 1e-9) return 'delta-flat';
+            return v > 0 ? 'delta-pos' : 'delta-neg';
+        }
+
+        function fmtPct(v) {
+            return Number.isFinite(v) ? `${(v * 100).toFixed(1)}%` : '-';
+        }
+
+        function fmtYears(v) {
+            return Number.isFinite(v) ? `${v.toFixed(2)}y` : '-';
+        }
+
+        function fmtMm(v) {
+            return Number.isFinite(v) ? `${Math.round(v)}m` : '-';
+        }
+
+        function monthMatrixMetricRows() {
+            return [
+                { label: 'Target total', value: a => fmtMm(a.planned) },
+                { label: 'Sold total', value: a => fmtMm(a.sold) },
+                { label: 'Execution', value: a => fmtPct(a.exec) },
+                { label: 'Target WAM', value: a => fmtYears(a.weightedYears) },
+                { label: 'Auction count', value: a => String(a.auctionCount ?? '-') },
+                { label: 'Auction days', value: a => String(a.auctionDays ?? '-') },
+                { label: 'Bucket <1Y', value: a => fmtMm(a.buckets['<1Y'] || 0) },
+                { label: 'Bucket 1-3Y', value: a => fmtMm(a.buckets['1-3Y'] || 0) },
+                { label: 'Bucket 3-7Y', value: a => fmtMm(a.buckets['3-7Y'] || 0) },
+                { label: 'Bucket 7-12Y', value: a => fmtMm(a.buckets['7-12Y'] || 0) },
+                { label: 'Bucket 12Y+', value: a => fmtMm(a.buckets['12Y+'] || 0) },
+                { label: 'Long bucket share', value: a => {
+                    const longAmt = (a.buckets['7-12Y'] || 0) + (a.buckets['12Y+'] || 0);
+                    return a.planned > 0 ? `${((longAmt / a.planned) * 100).toFixed(1)}%` : '-';
+                } },
+                { label: 'ROMGB EUR', value: a => fmtMm(a.buckets[EUR_BUCKET] || 0) },
+                { label: 'ROMANI issued', value: a => a.romaniCount ? fmtMm(a.romaniIssued) : '-' },
+                { label: 'ROMANI demand', value: a => a.romaniCount ? fmtMm(a.romaniDemand) : '-' },
+            ];
+        }
+
+        function renderMonthMatrix(keys, months, selected) {
+            const head = document.getElementById('analyticsMonthMatrixHead');
+            const body = document.getElementById('analyticsMonthMatrixBody');
+
+            const metricRows = monthMatrixMetricRows();
+
+            head.innerHTML = [
+                '<th class="metric-head">Metric</th>',
+                ...keys.map(key => `<th class="${key === selected ? 'selected-month' : ''}">${monthLabel(key)}</th>`),
+            ].join('');
+
+            body.innerHTML = metricRows.map(metric => {
+                const cells = keys.map(key => {
+                    const analytics = computeMonthAnalytics(months[key]);
+                    return `<td class="${key === selected ? 'selected-month' : ''}">${metric.value(analytics)}</td>`;
+                }).join('');
+                return `<tr><td class="metric-label">${metric.label}</td>${cells}</tr>`;
+            }).join('');
+        }
+
+        function currentAnalyticsSelection() {
+            const months = loadAuctionMemory();
+            const keys = monthKeysSorted();
+            if (!keys.length) return null;
+            const selected = document.getElementById('savedMonthSelect').value || window.__currentAuctionMonthKey || keys[keys.length - 1];
+            const currentSnap = months[selected] || loadCurrentSnapshot();
+            if (!selected || !currentSnap || !currentSnap.rows || !currentSnap.rows.length) return null;
+            const prevKey = getPreviousMonthKey(selected);
+            return {
+                months,
+                keys,
+                selected,
+                prevKey,
+                cur: computeMonthAnalytics(currentSnap),
+                prev: prevKey && months[prevKey] ? computeMonthAnalytics(months[prevKey]) : null,
+            };
+        }
+
+        async function copyMonthMatrixTable() {
+            const selection = currentAnalyticsSelection();
+            if (!selection) {
+                showError('No saved month analytics to copy.');
+                return;
+            }
+            const headers = ['Metric', ...selection.keys.map(monthLabel)];
+            const tableRows = monthMatrixMetricRows().map(metric => [
+                metric.label,
+                ...selection.keys.map(key => metric.value(computeMonthAnalytics(selection.months[key]))),
+            ]);
+
+            try {
+                await copyAsExcelLikeTable(
+                    [toTabRow(headers), ...tableRows.map(toTabRow)].join('\r\n'),
+                    buildHtmlTable(headers, tableRows),
+                );
+                document.getElementById('status').innerHTML = '<span class="ok">Copied month matrix to clipboard.</span>';
+            } catch (e) {
+                showError('Clipboard copy failed.');
+            }
+        }
+
+        async function copyMonthComparisonTable() {
+            const selection = currentAnalyticsSelection();
+            if (!selection) {
+                showError('No saved month comparison to copy.');
+                return;
+            }
+            if (!selection.prev) {
+                showError('No previous month available for comparison.');
+                return;
+            }
+
+            const cur = selection.cur;
+            const prev = selection.prev;
+            const headers = ['Section', 'Metric', monthLabel(selection.selected), 'Current share', monthLabel(selection.prevKey), 'Delta', 'Delta share'];
+            const tableRows = [
+                ['Summary', 'Target Total', `${Math.round(cur.planned)}m`, '-', `${Math.round(prev.planned)}m`, fmtSignedMm(cur.planned - prev.planned), '-'],
+                ['Summary', 'Sold Total', `${Math.round(cur.sold)}m`, '-', `${Math.round(prev.sold)}m`, fmtSignedMm(cur.sold - prev.sold), '-'],
+                ['Summary', 'Execution', fmtPct(cur.exec), '-', fmtPct(prev.exec), cur.exec != null && prev.exec != null ? `${(cur.exec - prev.exec >= 0 ? '+' : '')}${((cur.exec - prev.exec) * 100).toFixed(1)}pp` : '-', '-'],
+                ['Summary', 'Target WAM', fmtYears(cur.weightedYears), '-', fmtYears(prev.weightedYears), cur.weightedYears != null && prev.weightedYears != null ? `${cur.weightedYears - prev.weightedYears >= 0 ? '+' : ''}${(cur.weightedYears - prev.weightedYears).toFixed(2)}y` : '-', '-'],
+                ['Summary', 'Auction count', String(cur.auctionCount ?? '-'), '-', String(prev.auctionCount ?? '-'), String((cur.auctionCount || 0) - (prev.auctionCount || 0)), '-'],
+                ['Summary', 'Auction days', String(cur.auctionDays ?? '-'), '-', String(prev.auctionDays ?? '-'), String((cur.auctionDays || 0) - (prev.auctionDays || 0)), '-'],
+            ];
+
+            for (const bucket of bucketOrder(cur, prev)) {
+                const curAmt = cur.buckets[bucket] || 0;
+                const prevAmt = prev.buckets[bucket] || 0;
+                const curShare = cur.planned > 0 ? `${((curAmt / cur.planned) * 100).toFixed(1)}%` : '-';
+                const prevShare = prev.planned > 0 ? `${((prevAmt / prev.planned) * 100).toFixed(1)}%` : '-';
+                const shareDelta = cur.planned > 0 && prev.planned > 0 ? `${(((curAmt / cur.planned) - (prevAmt / prev.planned)) * 100 >= 0 ? '+' : '')}${(((curAmt / cur.planned) - (prevAmt / prev.planned)) * 100).toFixed(1)}pp` : '-';
+                tableRows.push(['Bucket', bucket, `${Math.round(curAmt)}m`, curShare, `${Math.round(prevAmt)}m`, fmtSignedMm(curAmt - prevAmt), shareDelta]);
+            }
+            for (const [label, key] of [['Issued', 'romaniIssued'], ['Demand', 'romaniDemand']]) {
+                tableRows.push(['ROMANI', label, fmtMm(cur[key]), '-', fmtMm(prev[key]), fmtSignedMm(cur[key] - prev[key]), '-']);
+            }
+
+            try {
+                await copyAsExcelLikeTable(
+                    [toTabRow(headers), ...tableRows.map(toTabRow)].join('\r\n'),
+                    buildHtmlTable(headers, tableRows),
+                );
+                document.getElementById('status').innerHTML = '<span class="ok">Copied month comparison to clipboard.</span>';
+            } catch (e) {
+                showError('Clipboard copy failed.');
+            }
+        }
+
+        function summaryItems(cur, prev) {
+            const plannedDelta = prev ? cur.planned - prev.planned : NaN;
+            const soldDelta = prev ? cur.sold - prev.sold : NaN;
+            const execDelta = prev && cur.exec != null && prev.exec != null ? (cur.exec - prev.exec) : NaN;
+            const durDelta = prev && cur.weightedYears != null && prev.weightedYears != null ? (cur.weightedYears - prev.weightedYears) : NaN;
+            return [
+                { k: 'Target Total', v: `${Math.round(cur.planned)}m`, d: fmtSignedMm(plannedDelta), c: deltaClass(plannedDelta) },
+                { k: 'Sold Total', v: `${Math.round(cur.sold)}m`, d: fmtSignedMm(soldDelta), c: deltaClass(soldDelta) },
+                { k: 'Execution', v: fmtPct(cur.exec), d: Number.isFinite(execDelta) ? `${execDelta >= 0 ? '+' : ''}${(execDelta * 100).toFixed(1)}pp` : '-', c: deltaClass(execDelta) },
+                { k: 'Target WAM (approx)', v: fmtYears(cur.weightedYears), d: Number.isFinite(durDelta) ? `${durDelta >= 0 ? '+' : ''}${durDelta.toFixed(2)}y` : '-', c: deltaClass(durDelta) },
+            ];
+        }
+
+        function renderMonthAnalytics() {
+            const card = document.getElementById('analyticsCard');
+            const summary = document.getElementById('analyticsSummary');
+            const compare = document.getElementById('analyticsCompare');
+            const bucketBody = document.getElementById('analyticsBuckets');
+
+            const months = loadAuctionMemory();
+            const keys = monthKeysSorted();
+            if (!keys.length) {
+                card.style.display = 'none';
+                return;
+            }
+
+            const selected = document.getElementById('savedMonthSelect').value || window.__currentAuctionMonthKey || keys[keys.length - 1];
+            const currentSnap = months[selected] || loadCurrentSnapshot();
+            if (!currentSnap || !currentSnap.rows || !currentSnap.rows.length) {
+                card.style.display = 'none';
+                return;
+            }
+
+            const prevKey = getPreviousMonthKey(selected);
+            const prevSnap = prevKey ? months[prevKey] : null;
+
+            const cur = computeMonthAnalytics(currentSnap);
+            const prev = prevSnap ? computeMonthAnalytics(prevSnap) : null;
+
+            summary.innerHTML = summaryItems(cur, prev).map(x => `
+                <div class="analytics-pill">
+                    <div class="k">${x.k}</div>
+                    <div class="v">${x.v}</div>
+                    <div class="meta ${x.c}">${x.d}</div>
+                </div>
+            `).join('');
+
+            const fxText = cur.fxNotes.length ? ` Foreign-currency amounts are in RON: ${cur.fxNotes.map(escHtml).join('; ')}.` : '';
+            compare.innerHTML = (prev
+                ? `Comparing <strong>${monthLabel(selected)}</strong> vs <strong>${monthLabel(prevKey)}</strong> · Auctions: ${cur.auctionCount} (${cur.auctionDays} days) vs ${prev.auctionCount} (${prev.auctionDays} days).`
+                : `Showing <strong>${monthLabel(selected)}</strong>.${PUBLIC_DOC ? '' : ' Save at least one earlier month to unlock month-over-month deltas.'}`) + fxText;
+
+            const order = bucketOrder(cur, prev);
+            bucketBody.innerHTML = order.map(b => {
+                const curAmt = cur.buckets[b] || 0;
+                const curShare = cur.planned > 0 ? curAmt / cur.planned : null;
+
+                const prevAmt = prev ? (prev.buckets[b] || 0) : null;
+                const prevShare = prev && prev.planned > 0 ? prevAmt / prev.planned : null;
+
+                const amtDelta = prev ? (curAmt - (prevAmt || 0)) : NaN;
+                const shareDelta = (prevShare != null && curShare != null) ? (curShare - prevShare) : NaN;
+
+                return `
+                    <tr>
+                        <td>${b}</td>
+                        <td>${Math.round(curAmt)}m</td>
+                        <td>${curShare != null ? (curShare * 100).toFixed(1) + '%' : '-'}</td>
+                        <td>${prev ? Math.round(prevAmt || 0) + 'm' : '-'}</td>
+                        <td class="${deltaClass(amtDelta)}">${Number.isFinite(amtDelta) ? fmtSignedMm(amtDelta) : '-'}</td>
+                        <td class="${deltaClass(shareDelta)}">${Number.isFinite(shareDelta) ? ((shareDelta >= 0 ? '+' : '') + (shareDelta * 100).toFixed(1) + 'pp') : '-'}</td>
+                    </tr>
+                `;
+            }).join('') + [['ROMANI issued', 'romaniIssued'], ['ROMANI demand', 'romaniDemand']].map(([label, key], i) => {
+                const amtDelta = prev ? cur[key] - prev[key] : NaN;
+                return `
+                    <tr class="${i === 0 ? 'romani-first' : ''}">
+                        <td>${label}</td>
+                        <td>${fmtMm(cur[key])}</td>
+                        <td>-</td>
+                        <td>${prev ? fmtMm(prev[key]) : '-'}</td>
+                        <td class="${deltaClass(amtDelta)}">${fmtSignedMm(amtDelta)}</td>
+                        <td>-</td>
+                    </tr>
+                `;
+            }).join('');
+
+            renderMonthMatrix(keys, months, selected);
+
+            card.style.display = 'block';
+        }
+
+        function buildSnapshot() {
+            const rows = window.__auctionRows || [];
+            const warningsText = document.getElementById('warnings').textContent || '';
+            const pdfMessageText = document.getElementById('pdfMessageText').textContent || '';
+            return {
+                month_key: monthKeyFromRows(rows),
+                saved_at: new Date().toISOString(),
+                // The shown table's own announcement; "current" may be another month's.
+                calendar_text: document.getElementById('calendarText').value || window.__shownCalendarText || '',
+                rows,
+                warnings: warningsText ? warningsText.split('\n').filter(Boolean) : [],
+                pdf_messages: pdfMessageText,
+                cell_overrides: window.__cellOverrides,
+                romani: romaniForMonth(monthKeyFromRows(rows)),
+            };
+        }
+
+        function latestSavedMonthKey() {
+            const monthKeys = Object.keys(loadAuctionMemory()).sort();
+            return monthKeys.length ? monthKeys[monthKeys.length - 1] : null;
+        }
+
+        function initialSnapshotFromMemory() {
+            const memory = loadAuctionMemory();
+            const latestKey = latestSavedMonthKey();
+            if (latestKey && memory[latestKey]) {
+                return memory[latestKey];
+            }
+            return loadCurrentSnapshot();
+        }
+
+        function refreshSavedMonthOptions(selectedKey) {
+            const select = document.getElementById('savedMonthSelect');
+            const memory = loadAuctionMemory();
+            const monthKeys = Object.keys(memory).sort();
+            if (!monthKeys.length) {
+                select.innerHTML = '<option value="">No saved months</option>';
+                select.value = '';
+                renderMonthAnalytics();
+                return;
+            }
+
+            select.innerHTML = monthKeys
+                .map(key => `<option value="${key}">${monthLabel(key)}</option>`)
+                .join('');
+            select.value = selectedKey && monthKeys.includes(selectedKey) ? selectedKey : monthKeys[monthKeys.length - 1];
+            renderMonthAnalytics();
+        }
+
+        function renderSnapshot(snapshot) {
+            if (!snapshot) return;
+            window.__shownCalendarText = snapshot.calendar_text || '';
+            document.getElementById('calendarText').value = snapshot.calendar_text || '';
+            renderWarnings(snapshot.warnings || []);
+            // Restore cell overrides from snapshot
+            window.__cellOverrides = snapshot.cell_overrides || {};
+            window.__romani = snapshot.romani || [];
+            applyOverridesToRows(snapshot.rows || []);
+            renderRows(snapshot.rows || []);
+            if (snapshot.pdf_messages) {
+                document.getElementById('pdfMessageText').textContent = snapshot.pdf_messages;
+                document.getElementById('pdfMsgCard').style.display = 'block';
+            } else {
+                renderPdfMessages([]);
+            }
+            window.__currentAuctionMonthKey = snapshot.month_key || monthKeyFromRows(snapshot.rows || []);
+            const memoryText = PUBLIC_DOC
+                ? `Published ${PUBLIC_DOC.published_at}. Amounts in millions.`
+                : window.__currentAuctionMonthKey
+                ? `Loaded ${monthLabel(window.__currentAuctionMonthKey)} from memory.`
+                : 'Loaded cached table from memory.';
+            document.getElementById('memoryStatus').textContent = memoryText;
+            if (PUBLIC_DOC && window.__currentAuctionMonthKey) history.replaceState(null, '', '#' + window.__currentAuctionMonthKey);
+            renderMonthAnalytics();
+        }
+
+        async function saveCurrentMonthToMemory() {
+            const snapshot = buildSnapshot();
+            if (!snapshot.rows || !snapshot.rows.length) {
+                showError('No table rows to save. Parse announcement first.');
+                return;
+            }
+            if (!snapshot.month_key) {
+                showError('Could not determine month for current table.');
+                return;
+            }
+            await persistAuctionSnapshot(snapshot, { saveMonth: true });
+            refreshSavedMonthOptions(snapshot.month_key);
+            document.getElementById('memoryStatus').textContent = `Saved ${monthLabel(snapshot.month_key)} in shared JSON memory.`;
+            renderMonthAnalytics();
+        }
+
+        async function loadSelectedSavedMonth() {
+            const key = document.getElementById('savedMonthSelect').value;
+            if (!key) return;
+            const memory = loadAuctionMemory();
+            const snapshot = memory[key];
+            if (!snapshot) return;
+            renderSnapshot(snapshot);
+            // Clear textarea so pasting a new month won't append to the loaded month's text.
+            document.getElementById('calendarText').value = '';
+            try {
+                await persistAuctionSnapshot(snapshot);
+            } catch (e) {
+                // Keep loaded snapshot visible even if persistence fails.
+            }
+        }
+
+        function shiftSavedMonth(direction) {
+            const select = document.getElementById('savedMonthSelect');
+            const options = Array.from(select.options || []).filter(o => o.value);
+            if (!options.length) return;
+            const currentIndex = Math.max(0, options.findIndex(o => o.value === select.value));
+            const nextIndex = Math.min(options.length - 1, Math.max(0, currentIndex + direction));
+            select.value = options[nextIndex].value;
+            loadSelectedSavedMonth();
+        }
+
+        async function refreshCurrentSnapshotFromNbr() {
+            // Use the currently displayed snapshot (which may include OCR data),
+            // NOT loadCurrentSnapshot() which reads the potentially stale "current" field.
+            const snapshot = buildSnapshot();
+            if (!snapshot || !snapshot.calendar_text || !String(snapshot.calendar_text).trim()) {
+                return;
+            }
+
+            document.getElementById('memoryStatus').textContent = 'Refreshing cached table with latest NBR data...';
+            try {
+                const fd = new FormData();
+                fd.append('calendar_text', snapshot.calendar_text);
+                const r = await fetch('/api/auctions/generate', {
+                    method: 'POST',
+                    body: fd,
+                });
+                const payload = await r.json();
+                if (!r.ok || payload.status !== 'ok') {
+                    throw new Error(payload.message || 'Refresh from cached table failed');
+                }
+
+                const freshRows = payload.rows || [];
+                if (snapshot.month_key && monthKeyFromRows(freshRows) !== snapshot.month_key) {
+                    throw new Error(`The saved announcement is not ${monthLabel(snapshot.month_key)}'s; paste it again to refresh.`);
+                }
+
+                // Preserve mm_rejected / rejected_avg from the existing snapshot —
+                // NBR data never supplies those columns (they come from PDF/OCR).
+                // Key must be unique per row: use isin (bonds) or maturity_date (T-bills),
+                // NOT date_key alone — multiple auctions can share the same date.
+                // Key must handle reopenings: same ISIN can appear twice, so
+                // combine ISIN (or maturity_date for T-bills) + event date.
+                const rowKey = r => (r.isin || r.maturity_date || r.bond || '') + '|' + (r.date_key || r.event_date || '');
+                const oldByKey = {};
+                for (const r of (snapshot.rows || [])) {
+                    const k = rowKey(r);
+                    if (k) oldByKey[k] = r;
+                }
+                // Fields that come from PDF/OCR processing (never in NBR-regenerated rows)
+                const pdfFields = ['mm_rejected', 'rejected_avg', 'nc_bids', 'nc_accepted',
+                                   '_rejected_breakdown', '_pdf_auction_data', '_pdf_yields_dict'];
+                // Fields that come from NBR — only preserve old values when NBR has no
+                // row for this auction at all. Once the auction is on the NBR table a
+                // dash is real (e.g. supplementary allocation not placed yet), so
+                // keeping the old value would show the previous reopening's figures.
+                const nbrFields = ['demand', 'avg', 'max', 'sold', 'sup_alloc', 'cum',
+                                   'demand_raw', 'avg_yield_raw', 'max_yield_raw', 'issued_raw',
+                                   'sson_target_raw', 'sson_demand_raw', 'sson_issued_raw'];
+                for (const r of freshRows) {
+                    const old = oldByKey[rowKey(r)];
+                    if (old) {
+                        for (const f of pdfFields) {
+                            if (r[f] == null || r[f] === '-') r[f] = old[f];
+                        }
+                        if (!r.bnr_matched) {
+                            for (const f of nbrFields) {
+                                if (r[f] == null || r[f] === '-') r[f] = old[f];
+                            }
+                        }
+                    }
+                }
+
+                // Apply manual cell overrides (highest priority)
+                applyOverridesToRows(freshRows);
+
+                const updated = {
+                    month_key: monthKeyFromRows(freshRows) || snapshot.month_key,
+                    saved_at: new Date().toISOString(),
+                    calendar_text: snapshot.calendar_text,
+                    rows: freshRows,
+                    warnings: payload.warnings || [],
+                    message: payload.message || '',
+                    pdf_messages: '',
+                    cell_overrides: window.__cellOverrides,
+                    romani: snapshot.romani,
+                };
+
+                renderSnapshot(updated);
+                await persistAuctionSnapshot(updated, { updateSavedMonth: true });
+                refreshSavedMonthOptions(window.__currentAuctionMonthKey || updated.month_key);
+
+                document.getElementById('memoryStatus').textContent = `Refreshed ${monthLabel(updated.month_key)} with latest NBR data.`;
+            } catch (e) {
+                document.getElementById('memoryStatus').textContent = `Cached table kept as-is. ${e.message || 'Refresh failed.'}`;
+            }
+        }
+
+        function setBusy(busy) {
+            document.getElementById('generateBtn').disabled = busy;
+            document.getElementById('refreshBtn').disabled = busy;
+            const updateBtn = document.getElementById('updatePdfBtn');
+            if (updateBtn) updateBtn.disabled = busy;
+            const recomputeBtn = document.getElementById('recomputeRejectedBtn');
+            if (recomputeBtn) recomputeBtn.disabled = busy;
+            const saveMonthBtn = document.getElementById('saveMonthBtn');
+            if (saveMonthBtn) saveMonthBtn.disabled = busy;
+        }
+
+        async function recomputeRejectedBids() {
+            if (!window.__auctionRows || !window.__auctionRows.length) {
+                showError('No auction table is loaded.');
+                return;
+            }
+            clearError();
+            setBusy(true);
+            document.getElementById('pdfStatus').textContent = 'Recomputing rejected bids from matching PDFs...';
+            try {
+                const r = await fetch('/api/auctions/recompute-rejected', { method: 'POST' });
+                const payload = await r.json();
+                if (!r.ok || payload.status !== 'ok') {
+                    throw new Error(payload.message || 'Rejected-bids recompute failed');
+                }
+                const snapshot = payload.snapshot;
+                if (!snapshot || !snapshot.rows) {
+                    throw new Error('The recompute returned no auction rows');
+                }
+                await fetchAuctionMemoryDoc();
+                renderSnapshot(snapshot);
+                refreshSavedMonthOptions(snapshot.month_key);
+                document.getElementById('pdfStatus').innerHTML = `<span class="ok">Recomputed ${payload.rows_with_rejected_data} row(s) from ${payload.files_processed} matching PDF(s).</span>`;
+            } catch (e) {
+                showError(e.message || 'Rejected-bids recompute failed.');
+                document.getElementById('pdfStatus').textContent = '';
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        async function forceRecomputeAllFields() {
+            if (!window.__auctionRows || !window.__auctionRows.length) {
+                showError('No auction table is loaded.');
+                return;
+            }
+            clearError();
+            setBusy(true);
+            document.getElementById('pdfStatus').textContent = 'Refreshing NBR fields, then recomputing rejected bids from matching PDFs...';
+            try {
+                await refreshCurrentSnapshotFromNbr();
+                await recomputeRejectedBids();
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        function renderPdfMeta() {
+            const meta = document.getElementById('pdfMeta');
+            if (!selectedPdfFiles.length) {
+                meta.textContent = 'No PDF selected.';
+                return;
+            }
+            const totalBytes = selectedPdfFiles.reduce((acc, f) => acc + f.size, 0);
+            const totalMb = (totalBytes / (1024 * 1024)).toFixed(2);
+            const names = selectedPdfFiles.map(f => f.name).slice(0, 3).join(', ');
+            const extra = selectedPdfFiles.length > 3 ? ` +${selectedPdfFiles.length - 3} more` : '';
+            meta.textContent = `${selectedPdfFiles.length} PDF file(s), ${totalMb} MB total: ${names}${extra}`;
+        }
+
+        function maybeAutoStartPdfUpdate() {
+            if (!selectedPdfFiles.length) return;
+            if (!window.__auctionRows || !window.__auctionRows.length) {
+                document.getElementById('pdfStatus').textContent = 'PDF selected. Parse announcement first, then upload will auto-run.';
+                return;
+            }
+            updateWithPdf();
+        }
+
+        function renderBnrInfo(info) {
+            const el = document.getElementById('bnrInfo');
+            if (!info || !info.loaded) {
+                el.textContent = 'NBR cache: not loaded yet.';
+                return;
+            }
+            el.textContent = '';
+        }
+
+        // Warnings saved by older versions were stored with the line breaks
+        // dropped, so a whole batch comes back as one long string:
+        //   "A din 26.10.2026 FS.pdf: [Text] ...OCR.A din 26.10.2026 FS.pdf: [ISIN] ..."
+        // Break it again just before each "<ISIN> din <date> ... .pdf: " prefix
+        // that follows the end of the previous message.
+        const WARNING_BOUNDARY = /(?<=[.)\]])(?=[A-Za-z0-9]\S* din \d{2}\.\d{2}\.\d{4} [^:\n]*?\.pdf: )/;
+
+        function splitWarningText(item) {
+            return String(item)
+                .split(/\r?\n/)
+                .flatMap(line => line.split(WARNING_BOUNDARY))
+                .map(part => part.trim())
+                .filter(Boolean);
+        }
+
+        function renderWarnings(list) {
+            const card = document.getElementById('warnCard');
+            const box = document.getElementById('warnings');
+            const lines = [];
+            for (const item of list || []) {
+                lines.push(...splitWarningText(item));
+            }
+            if (!lines.length) {
+                card.style.display = 'none';
+                box.textContent = '';
+                return;
+            }
+            box.textContent = lines.join('\n');
+            card.style.display = 'block';
+        }
+
+        function showError(msg) {
+            const card = document.getElementById('errCard');
+            document.getElementById('errors').textContent = msg || 'Unknown error';
+            card.style.display = 'block';
+        }
+
+        function clearError() {
+            document.getElementById('errCard').style.display = 'none';
+            document.getElementById('errors').textContent = '';
+        }
+
+        // Editable cell fields (columns the user may manually override)
+        const EDITABLE_FIELDS = ['date','scheduled','sson','bond','demand','avg','max','sold','sup_alloc','mm_rejected','rejected_avg','nc_bids','nc_accepted','cum'];
+
+        function applyOverridesToRows(rows) {
+            for (const r of rows) {
+                const ov = r.date_key && window.__cellOverrides[r.date_key];
+                if (!ov) continue;
+                for (const [field, val] of Object.entries(ov)) {
+                    r[field] = val;
+                }
+            }
+        }
+
+        function cellHasOverride(dateKey, field) {
+            return !!(dateKey && window.__cellOverrides[dateKey] && window.__cellOverrides[dateKey][field] !== undefined);
+        }
+
+        function editableCell(r, field, idx) {
+            const val = displayVal(r, field);
+            const edited = !PUBLIC_DOC && cellHasOverride(r.date_key, field) ? ' edited' : '';
+            const converted = r.currency === 'EUR' && AMOUNT_FIELDS.has(field) && val !== (r[field] ?? '-');
+            const title = converted
+                ? ` title="${escHtml(fxLabel('EUR', Number(r.eur_ron_fx), r.fx_month, String(r.date_key || '').slice(0, 7)))}${window.__editMode ? '. Edit the EUR amount.' : ''}"`
+                : '';
+            if (window.__editMode) {
+                return `<td class="editable${edited}"${title} onclick="startEdit(this, ${idx}, '${field}')">${val}</td>`;
+            }
+            return `<td class="${edited}"${title}>${val}</td>`;
+        }
+
+        function startEdit(td, rowIdx, field) {
+            if (td.classList.contains('editing')) return;
+            const current = String(window.__auctionRows[rowIdx][field] ?? '');
+            td.classList.add('editing');
+            td.innerHTML = `<input type="text" value="${current.replace(/"/g, '&quot;')}" onblur="commitEdit(this, ${rowIdx}, '${field}')" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){this.dataset.cancel='1';this.blur();}">`;
+            td.querySelector('input').focus();
+        }
+
+        function commitEdit(input, rowIdx, field) {
+            if (input.dataset.cancel === '1') {
+                renderRows(window.__auctionRows);
+                return;
+            }
+            const newVal = input.value.trim();
+            const row = window.__auctionRows[rowIdx];
+            if (!row) return;
+            const dateKey = row.date_key;
+            if (!dateKey) return;
+
+            row[field] = newVal;
+            if (!window.__cellOverrides[dateKey]) window.__cellOverrides[dateKey] = {};
+            window.__cellOverrides[dateKey][field] = newVal;
+
+            // Recalculate cumulative column when sold, scheduled, sson, or sup_alloc change
+            if (field === 'sold' || field === 'scheduled' || field === 'sup_alloc' || field === 'sson') {
+                recalcCumulative(window.__auctionRows);
+            }
+
+            renderRows(window.__auctionRows);
+            // Auto-persist so edits survive refresh
+            persistAuctionSnapshot(buildSnapshot(), { updateSavedMonth: true }).catch(() => {});
+        }
+
+        function parseM(val) {
+            // Parse values like "500m", "1,200m", "500", "-" → number or 0
+            if (val == null || val === '-' || val === '') return 0;
+            const s = String(val).replace(/,/g, '').replace(/m$/i, '').trim();
+            const n = Number(s);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        // Money columns; EUR auctions show them in RON with the EUR amount after.
+        const AMOUNT_FIELDS = new Set(['scheduled', 'sson', 'demand', 'sold', 'sup_alloc', 'mm_rejected', 'nc_bids', 'nc_accepted']);
+
+        function ronFx(r) {
+            if (!r || r.currency !== 'EUR') return 1;
+            const fx = Number(r.eur_ron_fx);
+            return fx > 0 ? fx : null;
+        }
+
+        function amountText(r, field) {
+            const val = r[field];
+            const fx = ronFx(r);
+            if (fx === 1 || !fx || !AMOUNT_FIELDS.has(field)) return val ?? '-';
+            const eur = parseMmOrNull(String(val ?? '').replace(/m$/i, ''));
+            if (eur == null) return val ?? '-';
+            if (eur === 0) return '0m';
+            return bothAmountsText(eur * fx, eur, 'EUR');
+        }
+
+        function recalcCumulative(rows) {
+            // cum = running total of (sold + sup_alloc) - (scheduled + sson), in RON
+            let cumulative = 0;
+            for (const r of rows) {
+                const planned = parseM(r.scheduled) + (r.sson !== '-' ? parseM(r.sson) : 0);
+                const sold = parseM(r.sold) + (r.sup_alloc !== '-' ? parseM(r.sup_alloc) : 0);
+                cumulative += Math.round((sold - planned) * (ronFx(r) || 1));
+                r.cum = `${cumulative}m`;
+            }
+        }
+
+        function toggleEditMode() {
+            window.__editMode = !window.__editMode;
+            const btn = document.getElementById('editModeBtn');
+            btn.textContent = window.__editMode ? 'Exit Edit Mode' : 'Edit Mode';
+            btn.style.background = window.__editMode ? '#e67e22' : '';
+            btn.style.color = window.__editMode ? '#fff' : '';
+            renderRows(window.__auctionRows);
+        }
+
+        function bothAmountsText(ron, original, currency) {
+            const ronText = `${Math.round(ron)}m`;
+            const originalText = `${formatMmValue(original)}m ${currency}`;
+            if (!window.__showFx) return ronText;
+            if (!window.__showRon) return originalText;
+            return `${ronText} (${originalText})`;
+        }
+
+        function paintAmountViewButtons() {
+            for (const [id, on] of [['showRonBtn', window.__showRon], ['showFxBtn', window.__showFx]]) {
+                const btn = document.getElementById(id);
+                btn.style.background = on ? '#3498db' : '';
+                btn.style.color = on ? '#fff' : '';
+            }
+        }
+
+        function toggleAmountView(which) {
+            // One of the two amounts is always shown.
+            if (which === 'ron') {
+                window.__showRon = !window.__showRon;
+                if (!window.__showRon) window.__showFx = true;
+            } else {
+                window.__showFx = !window.__showFx;
+                if (!window.__showFx) window.__showRon = true;
+            }
+            paintAmountViewButtons();
+            renderRows(window.__auctionRows);
+            renderRomani();
+        }
+
+        function toggleCompact() {
+            window.__compactMode = !window.__compactMode;
+            const btn = document.getElementById('compactBtn');
+            btn.textContent = window.__compactMode ? 'Full View' : 'Compact';
+            btn.style.background = window.__compactMode ? '#3498db' : '';
+            btn.style.color = window.__compactMode ? '#fff' : '';
+            renderRows(window.__auctionRows);
+        }
+
+        function compactDate(dateStr) {
+            // "Thursday, March 12, 2026" → "12 Mar 2026"
+            const dt = new Date(dateStr);
+            if (Number.isNaN(dt.getTime())) return dateStr;
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            return `${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+        }
+
+        function compactBond(bondStr) {
+            if (!bondStr) return bondStr;
+            // "ROMGB Oct-33" → "Oct-33"
+            if (bondStr.startsWith('ROMGB ')) return bondStr.slice(6);
+            // "ROMTB 15/03/2027" → "TB 15/03/2027"
+            if (bondStr.startsWith('ROMTB ')) return 'TB' + bondStr.slice(5);
+            return bondStr;
+        }
+
+        function dateCell(r, idx) {
+            const cell = editableCell(r, 'date', idx);
+            if (!rowNeedsBond(r)) return cell;
+            return cell.replace(
+                '</td>',
+                `<button type="button" class="add-bond-btn" onclick="event.stopPropagation(); addAuctionRowToBonds(${idx})">Add to bonds</button></td>`
+            );
+        }
+
+        function rowNeedsBond(r) {
+            if (!knownBondIsins) return false;
+            const isin = String(r.isin || '').trim().toUpperCase();
+            return /^[A-Z0-9]{12}$/.test(isin) && !knownBondIsins.has(isin);
+        }
+
+        function auctionCalendarText() {
+            return document.getElementById('calendarText').value
+                || (window.__auctionMemoryDoc && window.__auctionMemoryDoc.current && window.__auctionMemoryDoc.current.calendar_text)
+                || '';
+        }
+
+        function calendarFieldsForIsin(isin) {
+            const text = auctionCalendarText();
+            const line = text.split(/\r?\n/).find(item => item.toUpperCase().includes(isin));
+            if (!line) return {};
+            const tabs = line.split('\t').map(cell => cell.trim());
+            let lastDate = -1;
+            tabs.forEach((cell, index) => {
+                if (/^\d{2}\/\d{2}\/\d{4}$/.test(cell)) lastDate = index;
+            });
+            let maturity = null;
+            if (lastDate >= 0) {
+                const [dd, mm, yyyy] = tabs[lastDate].split('/');
+                maturity = `${yyyy}-${mm}-${dd}`;
+            }
+            const dateCount = tabs.filter(cell => /^\d{2}\/\d{2}\/\d{4}$/.test(cell)).length;
+            let coupon = dateCount <= 3 ? 0 : null;
+            const couponCell = lastDate >= 0 ? tabs[lastDate + 3] : '';
+            if (couponCell && /^\d{1,2}[.,]\d{1,2}$/.test(couponCell)) {
+                coupon = parseFloat(couponCell.replace(',', '.'));
+            }
+            return { maturity, coupon };
+        }
+
+        function bondNameForRow(row, maturity, isTbill) {
+            if (isTbill) {
+                const isin = String(row.isin || '').trim().toUpperCase();
+                if (maturity) {
+                    const [yyyy, mm, dd] = maturity.split('-');
+                    return `ROMTB 0 ${dd}${_MONTHS[Number(mm) - 1].toUpperCase()}${yyyy.slice(2)} ${isin}`;
+                }
+                return row.bond || isin;
+            }
+            let name;
+            if (maturity) {
+                const [yyyy, mm, dd] = maturity.split('-');
+                name = `${_MONTHS[Number(mm) - 1]}-${yyyy.slice(2)}`;
+                const owner = knownBondNames.get(name.toLowerCase());
+                if (owner && owner !== String(row.isin || '').toUpperCase()) name = `${name} ${dd}`;
+            } else {
+                const match = String(row.bond || '').match(/([A-Za-z]{3})-(\d{2})/);
+                name = match ? `${match[1].slice(0, 1).toUpperCase()}${match[1].slice(1).toLowerCase()}-${match[2]}` : (row.bond || row.isin);
+            }
+            return name;
+        }
+
+        async function loadKnownBondIsins() {
+            const response = await fetch('/api/data');
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload.message || 'Could not load bonds');
+            knownBondIsins = new Set();
+            knownBondNames = new Map();
+            for (const bond of payload.bonds || []) {
+                const isin = String(bond.isin || '').trim().toUpperCase();
+                const name = String(bond.name || '').trim().toLowerCase();
+                if (isin) knownBondIsins.add(isin);
+                if (name) knownBondNames.set(name, isin);
+            }
+        }
+
+        async function addAuctionRowToBonds(idx) {
+            const row = (window.__auctionRows || [])[idx];
+            if (!row) return;
+            const isin = String(row.isin || '').trim().toUpperCase();
+            const fromCalendar = calendarFieldsForIsin(isin);
+            const maturity = row.maturity_date || fromCalendar.maturity;
+            const isTbill = row.instrument === 'TBILL' || /^ROMTB\b/i.test(row.bond || '');
+            const coupon = row.coupon != null && row.coupon !== '' ? Number(row.coupon) : fromCalendar.coupon;
+            if (!maturity) {
+                showError(`${isin}: maturity date is missing, so it was not added to bonds.`);
+                return;
+            }
+            if (!isTbill && (coupon == null || Number.isNaN(coupon))) {
+                showError(`${isin}: coupon is missing, so it was not added to bonds.`);
+                return;
+            }
+            const body = {
+                name: bondNameForRow(row, maturity, isTbill),
+                maturity_date: maturity,
+                coupon: isTbill ? 0 : coupon,
+                type: 'ROMGB',
+                currency: row.currency || 'RON',
+                settlement_calendar: 'RO',
+                quote_type: 'yield',
+                isin,
+                book: 'CCM RON Bonds Principal',
+            };
+            try {
+                const response = await fetch('/api/bonds', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                });
+                const payload = await response.json();
+                if (!response.ok || payload.status !== 'ok') {
+                    throw new Error(payload.message || 'Could not add bond');
+                }
+                knownBondIsins.add(isin);
+                knownBondNames.set(body.name.toLowerCase(), isin);
+                renderRows(window.__auctionRows);
+                document.getElementById('memoryStatus').textContent = `Added ${body.name} (${isin}) to bonds.`;
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function displayVal(r, field) {
+            if (window.__compactMode && field === 'date') return compactDate(r.date);
+            if (window.__compactMode && field === 'bond') return compactBond(r.bond);
+            return amountText(r, field);
+        }
+
+        async function deleteCurrentMonth() {
+            const monthKey = window.__currentAuctionMonthKey;
+            if (!monthKey) {
+                showError('No month loaded to delete.');
+                return;
+            }
+            if (!confirm(`Delete ${monthLabel(monthKey)} from memory? This cannot be undone.`)) return;
+            try {
+                const r = await fetch('/api/auctions/memory', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ month_key: monthKey }),
+                });
+                const payload = await r.json();
+                if (!r.ok || payload.status !== 'ok') throw new Error(payload.message || 'Delete failed');
+                window.__auctionMemoryDoc = payload.memory || { current: null, months: {} };
+                window.__auctionRows = [];
+                window.__cellOverrides = {};
+                document.getElementById('tableBody').innerHTML = '';
+                document.getElementById('tableCard').style.display = 'none';
+                document.getElementById('romaniCard').style.display = 'none';
+                window.__romani = [];
+                document.getElementById('calendarText').value = '';
+                refreshSavedMonthOptions();
+                document.getElementById('memoryStatus').textContent = `Deleted ${monthLabel(monthKey)}.`;
+                renderMonthAnalytics();
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        function parseMmOrNull(v) {
+            if (v == null) return null;
+            const s = String(v).trim();
+            if (!s || s === '-') return null;
+            const n = parseFloat(s.replace(/,/g, ''));
+            return Number.isFinite(n) ? n : null;
+        }
+
+        function formatMmValue(v) {
+            return Number.isInteger(v) ? String(v) : String(Number(v.toFixed(1)));
+        }
+
+        function appendNonCompetitiveRejectedLine(msg, r) {
+            const base = String(msg || '').trim();
+            if (/non-competitive bids rejected:/i.test(base)) return base;
+            const bids = parseMmOrNull(r.nc_bids);
+            if (!(bids > 0)) return base;
+            let accepted = parseMmOrNull(r.nc_accepted);
+            if (accepted == null) accepted = 0;
+            const rejected = bids - accepted;
+            if (!(rejected > 0)) return base;
+            const extra = `Non-competitive bids rejected: ${formatMmValue(rejected)}mm.`;
+            return base ? `${base}\n${extra}` : extra;
+        }
+
+        function rejectedMessage(r) {
+            let msg = '';
+            if (r._rejected_breakdown) {
+                msg = r._rejected_breakdown;
+            } else if (r._pdf_auction_data && r._pdf_yields_dict) {
+                // Regenerate from stored PDF data if available
+                msg = buildRejectedFromPdfData(r._pdf_auction_data, r._pdf_yields_dict, r.bond || '', r.avg);
+            }
+            // Last resort: simple fallback from table columns
+            if (!msg) {
+                const mm = r.mm_rejected;
+                const avg = r.rejected_avg;
+                const bond = r.bond || '';
+                if (mm && mm !== '-' && avg && avg !== '-') {
+                    msg = `${bond}: ${mm}mm of rejected bids at average of ${avg}.`;
+                const ncBids = r.nc_bids;
+                const ncAccepted = r.nc_accepted;
+                    if (ncBids != null && ncBids !== '-' && parseInt(ncBids, 10) > 0) {
+                    const avgNum = parseFloat(avg);
+                    const bidsNum = parseInt(ncBids, 10);
+                    const accNumRaw = parseInt(ncAccepted, 10);
+                    const accNum = Number.isNaN(accNumRaw) ? 0 : accNumRaw;
+                    const ncPart = !isNaN(avgNum)
+                        ? `Non-competitive bids: ${ncBids}mm and allocated ${accNum}mm at ${avgNum.toFixed(2)}.`
+                        : `Non-competitive bids: ${ncBids}mm and allocated ${accNum}mm.`;
+                        msg += '\n' + ncPart;
+                        if (!isNaN(bidsNum) && bidsNum > accNum) {
+                            msg += `\nNon-competitive bids rejected: ${bidsNum - accNum}mm.`;
+                        }
+                    }
+                }
+            }
+            return appendNonCompetitiveRejectedLine(msg, r);
+        }
+
+        function rejectedMessagesForDay(rows, row) {
+            if (!row) return [];
+            const dayRows = row.date_key ? rows.filter(item => item.date_key === row.date_key) : [row];
+            return dayRows.map(rejectedMessage).filter(Boolean);
+        }
+
+        function buildRejectedFromPdfData(ad, yd, bondName, avgYield) {
+            const parts = [];
+            const rt = ad.rejected_total;
+            if (!rt) return '';
+            const rejMm = Math.round(rt.volume / 1000000);
+            const rejYld = yd.total_rejected_yield;
+            if (rejYld != null) {
+                parts.push(`${bondName}: ${rejMm}mm of rejected bids at average of ${Number(rejYld).toFixed(3)}.`);
+            } else {
+                parts.push(`${bondName}: ${rejMm}mm of rejected bids.`);
+            }
+            // Non-competitive
+            const ncDemand = ad.noncompetitive_demand;
+            const ncAlloc = ad.noncompetitive_allocated;
+            if (ncDemand != null) {
+                const ncDMm = Math.round(ncDemand / 1000000);
+                if (ncAlloc != null) {
+                    const ncAMm = Math.round(ncAlloc / 1000000);
+                    let avgNum = null;
+                    try { if (avgYield && String(avgYield) !== 'rejected') avgNum = parseFloat(avgYield); } catch(e) {}
+                    if (avgNum != null) {
+                        parts.push(`Non-competitive bids: ${ncDMm}mm and allocated ${ncAMm}mm at ${avgNum.toFixed(2)}.`);
+                    } else {
+                        parts.push(`Non-competitive bids: ${ncDMm}mm and allocated ${ncAMm}mm.`);
+                    }
+                    if (ncDMm > ncAMm) {
+                        parts.push(`Non-competitive bids rejected: ${ncDMm - ncAMm}mm.`);
+                    }
+                }
+            }
+            // Non-PD details
+            if (ad.rejected_clients) {
+                const cDemand = ad.demand && ad.demand.clients_volume;
+                const cAlloc = ad.allocated && ad.allocated.clients_volume;
+                if (cDemand && cAlloc) {
+                    const dMm = Math.round(cDemand / 1000000);
+                    const aMm = Math.round(cAlloc / 1000000);
+                    const rMm = Math.round(ad.rejected_clients.volume / 1000000);
+                    const aYld = yd.clients_allocated_yield;
+                    const rYld = yd.clients_rejected_yield;
+                    if (aYld != null && rYld != null) {
+                        parts.push(`Non-PDs: ${dMm}mm demand and ${aMm}mm allocated at ${Number(aYld).toFixed(3)}. ${rMm}mm rejected at ${Number(rYld).toFixed(3)}% average.`);
+                    }
+                } else if (cDemand && !cAlloc) {
+                    // All Non-PD bids rejected — zero allocation
+                    const dMm = Math.round(cDemand / 1000000);
+                    const rYld = yd.clients_rejected_yield;
+                    if (rYld != null) {
+                        parts.push(`Non-PDs: ${dMm}mm bids at ${Number(rYld).toFixed(3)} avg. Allocated: 0`);
+                    } else {
+                        parts.push(`Non-PDs: ${dMm}mm bids. Allocated: 0`);
+                    }
+                }
+            }
+            return parts.join('\n');
+        }
+
+        function renderRows(rows) {
+            const card = document.getElementById('tableCard');
+            const body = document.getElementById('tableBody');
+            if (!rows || !rows.length) {
+                card.style.display = 'none';
+                body.innerHTML = '';
+                window.__auctionRows = [];
+                document.getElementById('romaniCard').style.display = 'none';
+                return;
+            }
+
+            window.__auctionRows = rows;
+
+            body.innerHTML = rows.map((r, idx) => `
+                <tr>
+                    ${dateCell(r, idx)}
+                    ${editableCell(r, 'scheduled', idx)}
+                    ${editableCell(r, 'sson', idx)}
+                    ${editableCell(r, 'bond', idx)}
+                    ${editableCell(r, 'demand', idx)}
+                    ${editableCell(r, 'avg', idx)}
+                    ${editableCell(r, 'max', idx)}
+                    ${editableCell(r, 'sold', idx)}
+                    ${editableCell(r, 'sup_alloc', idx)}
+                    ${editableCell(r, 'mm_rejected', idx)}
+                    ${editableCell(r, 'rejected_avg', idx)}
+                    ${editableCell(r, 'nc_bids', idx)}
+                    ${editableCell(r, 'nc_accepted', idx)}
+                    ${editableCell(r, 'cum', idx)}
+                    ${PUBLIC_DOC ? '' : `<td>${r.copy_message ? `<button class="copy-row-btn" onclick="copyRowMessage(${idx})">Copy</button>` : '-'}</td>
+                    <td><button class="copy-row-btn" onclick="copyAuctionOutMessage(${idx})">Copy</button></td>
+                    <td>${buildSsonOutMessage(r) ? `<button class="copy-row-btn" onclick="copySsonOutMessage(${idx})" title="Copy SSON results for this auction date">Copy</button>` : '-'}</td>
+                    <td>${rejectedMessagesForDay(rows, r).length ? `<button class="copy-row-btn" onclick="copyRejectedMessage(${idx})" title="Copy rejected messages for this auction date">Copy</button>` : '-'}</td>`}
+                </tr>
+            `).join('');
+            card.style.display = 'block';
+            renderRomani();
+
+            selectedPdfFiles = [];  // Reset PDF selection
+            renderPdfMeta();
+        }
+
+        function romaniForMonth(monthKey) {
+            return (window.__romani || []).filter(e => !monthKey || String(e.date_key || '').startsWith(monthKey));
+        }
+
+        function romaniAmountText(e, v) {
+            if (v == null || v === '') return '-';
+            const fx = Number(e.ron_fx);
+            if (!(fx > 0)) return `${formatMmValue(v)}m ${e.currency}`;
+            return bothAmountsText(v * fx, v, e.currency);
+        }
+
+        function renderRomani() {
+            const card = document.getElementById('romaniCard');
+            const monthKey = monthKeyFromRows(window.__auctionRows || []);
+            if (!monthKey) {
+                card.style.display = 'none';
+                return;
+            }
+            const entries = romaniForMonth(monthKey);
+            document.getElementById('romaniBody').innerHTML = entries.length
+                ? entries.map(e => `
+                    <tr>
+                        <td>${escHtml(compactDate(`${e.date_key}T00:00:00`))}</td>
+                        <td>${escHtml(e.bond)}</td>
+                        <td>${escHtml(e.currency)}</td>
+                        <td>${romaniAmountText(e, e.demand)}</td>
+                        <td>${romaniAmountText(e, e.issued)}</td>
+                        <td>${e.demand > 0 && e.issued > 0 ? (e.demand / e.issued).toFixed(2) + 'x' : '-'}</td>
+                        <td>${escHtml(fxLabel(e.currency, Number(e.ron_fx), e.fx_month, String(e.date_key).slice(0, 7)))}</td>
+                        ${PUBLIC_DOC ? '' : `<td><button class="copy-row-btn danger" onclick="deleteRomani('${escHtml(e.id)}')">Delete</button></td>`}
+                    </tr>`).join('')
+                : `<tr><td colspan="${PUBLIC_DOC ? 7 : 8}" class="meta">No ROMANIs in ${monthLabel(monthKey)}.</td></tr>`;
+            if (PUBLIC_DOC && !entries.length) {
+                card.style.display = 'none';
+                return;
+            }
+            const date = document.getElementById('romaniDate');
+            const [y, m] = monthKey.split('-').map(Number);
+            date.min = `${monthKey}-01`;
+            date.max = `${monthKey}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+            if (!date.value || date.value < date.min || date.value > date.max) date.value = date.min;
+            card.style.display = 'block';
+        }
+
+        async function saveRomani(entries, message) {
+            const status = document.getElementById('romaniStatus');
+            const previous = window.__romani;
+            window.__romani = entries;
+            try {
+                const doc = await persistAuctionSnapshot(buildSnapshot(), { updateSavedMonth: true });
+                window.__romani = (doc.current && doc.current.romani) || entries;
+                status.innerHTML = `<span class="ok">${escHtml(message)}</span>`;
+            } catch (e) {
+                window.__romani = previous;
+                status.textContent = '';
+                showError(e.message || 'Could not save the ROMANI.');
+            }
+            renderRomani();
+            renderMonthAnalytics();
+        }
+
+        async function addRomani() {
+            const monthKey = monthKeyFromRows(window.__auctionRows || []);
+            const dateKey = document.getElementById('romaniDate').value;
+            const bond = document.getElementById('romaniBond').value.trim();
+            const currency = document.getElementById('romaniCurrency').value;
+            const demandText = document.getElementById('romaniDemand').value.trim();
+            const issuedText = document.getElementById('romaniIssued').value.trim();
+            const demand = demandText ? parseMmOrNull(demandText.replace(/m+$/i, '')) : null;
+            const issued = issuedText ? parseMmOrNull(issuedText.replace(/m+$/i, '')) : null;
+            let problem = '';
+            if (!monthKey || !dateKey.startsWith(monthKey)) problem = `Pick a date in ${monthLabel(monthKey)}.`;
+            else if (!bond) problem = 'Type the bond name.';
+            else if ((demandText && demand == null) || (issuedText && issued == null)) problem = 'Demand and issued must be numbers in millions.';
+            else if (demand == null && issued == null) problem = 'Type the demand or the issued amount.';
+            if (problem) {
+                document.getElementById('romaniStatus').innerHTML = `<span class="err">${escHtml(problem)}</span>`;
+                return;
+            }
+            const entry = { id: `${Date.now().toString(36)}`, date_key: dateKey, bond, currency, demand, issued };
+            await saveRomani([...(window.__romani || []), entry], `Added ${bond} (${currency}).`);
+            document.getElementById('romaniBond').value = '';
+            document.getElementById('romaniDemand').value = '';
+            document.getElementById('romaniIssued').value = '';
+        }
+
+        async function deleteRomani(id) {
+            const entry = (window.__romani || []).find(e => e.id === id);
+            if (!entry || !confirm(`Delete ${entry.bond} (${entry.currency})?`)) return;
+            await saveRomani(window.__romani.filter(e => e.id !== id), `Deleted ${entry.bond}.`);
+        }
+
+        function toTabRow(cells) {
+            return cells.map(v => String(v ?? '')).join('\t');
+        }
+
+        function escHtml(v) {
+            return String(v ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function buildHtmlTable(headers, rows) {
+            const th = headers.map(h => `<th style="border:1px solid #666;padding:4px 8px;background:#f2f2f2;font-weight:700;">${escHtml(h)}</th>`).join('');
+            const tr = rows.map(row => {
+                const tds = row.map(cell => `<td style="border:1px solid #666;padding:4px 8px;">${escHtml(cell)}</td>`).join('');
+                return `<tr>${tds}</tr>`;
+            }).join('');
+            return `<table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`;
+        }
+
+        async function copyAsExcelLikeTable(plainText, htmlText) {
+            if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+                const item = new ClipboardItem({
+                    'text/plain': new Blob([plainText], { type: 'text/plain' }),
+                    'text/html': new Blob([htmlText], { type: 'text/html' }),
+                });
+                await navigator.clipboard.write([item]);
+                return;
+            }
+            await navigator.clipboard.writeText(plainText);
+        }
+
+        async function copyAuctionTable() {
+            const rows = window.__auctionRows || [];
+            if (!rows.length) {
+                showError('No table rows to copy.');
+                return;
+            }
+            const { headers, tableRows } = auctionTableData(rows);
+
+            const plainText = [toTabRow(headers), ...tableRows.map(toTabRow)].join('\r\n');
+            const htmlText = buildHtmlTable(headers, tableRows);
+
+            try {
+                await copyAsExcelLikeTable(plainText, htmlText);
+                document.getElementById('status').innerHTML = '<span class="ok">Copied auctions table to clipboard.</span>';
+            } catch (e) {
+                showError('Clipboard copy failed.');
+            }
+        }
+
+        function auctionTableData(rows) {
+            const headers = [
+                'Date',
+                'Scheduled amount',
+                'SSON',
+                'Bond',
+                'Demand',
+                'Average yield',
+                'Max Yield',
+                'Amount sold',
+                'Sup. Allocation',
+                'MM Rejected',
+                'Rejected average',
+                'NC Bids',
+                'NC Accepted',
+                'Cumulative above Planned',
+            ];
+
+            const tableRows = rows.map(r => [
+                r.date,
+                amountText(r, 'scheduled'),
+                amountText(r, 'sson'),
+                r.bond,
+                amountText(r, 'demand'),
+                r.avg,
+                r.max,
+                amountText(r, 'sold'),
+                amountText(r, 'sup_alloc'),
+                amountText(r, 'mm_rejected'),
+                r.rejected_avg ?? '-',
+                amountText(r, 'nc_bids'),
+                amountText(r, 'nc_accepted'),
+                r.cum,
+            ]);
+            return { headers, tableRows };
+        }
+
+        async function publishAuctions() {
+            const keys = monthKeysSorted();
+            if (!keys.length) {
+                showError('No saved months to publish. Save the month in memory first.');
+                return;
+            }
+            if (!confirm(`Publish this page with all ${keys.length} saved months (${monthLabel(keys[0])} to ${monthLabel(keys[keys.length - 1])}) to the public GitHub page? It stays online until it is deleted from GitHub.`)) return;
+            const btn = document.getElementById('publishBtn');
+            btn.disabled = true;
+            try {
+                const r = await fetch('/api/auctions/publish', { method: 'POST' });
+                const payload = await r.json();
+                if (!r.ok || payload.status !== 'ok') throw new Error(payload.message || 'Publish failed');
+                document.getElementById('status').innerHTML = `<span class="ok">Published ${payload.months} months: <a href="${escHtml(payload.url)}" target="_blank" rel="noopener">${escHtml(payload.url)}</a>. GitHub Pages can take a minute to update.</span>`;
+            } catch (e) {
+                showError(e.message || 'Publish failed.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function copyRowMessage(idx) {
+            const rows = window.__auctionRows || [];
+            const row = rows[idx];
+            if (!row) return;
+            const dayRows = row.date_key ? rows.filter(item => item.date_key === row.date_key) : [row];
+            const messages = dayRows
+                .map(item => String(item.copy_message || '').trim())
+                .filter(Boolean);
+            if (!messages.length) return;
+            const prefix = '{RO} ROMGB auction day-\n';
+            const text = prefix + messages
+                .map(message => message.replace(/^\{RO\} ROMGB auction day-\r?\n/, ''))
+                .join('\n\n');
+
+            try {
+                await navigator.clipboard.writeText(text);
+                document.getElementById('status').innerHTML = `<span class="ok">Copied ${messages.length} morning auction message${messages.length === 1 ? '' : 's'} to clipboard.</span>`;
+            } catch (e) {
+                showError('Clipboard copy failed.');
+            }
+        }
+
+        async function copyRejectedMessage(idx) {
+            const rows = window.__auctionRows || [];
+            const messages = rejectedMessagesForDay(rows, rows[idx]);
+            if (!messages.length) return;
+            try {
+                await navigator.clipboard.writeText(messages.join('\n\n'));
+                document.getElementById('status').innerHTML = `<span class="ok">Copied ${messages.length} rejected bids message${messages.length === 1 ? '' : 's'} to clipboard.</span>`;
+            } catch (e) {
+                showError('Clipboard copy failed.');
+            }
+        }
+
+        function buildAuctionOutMessage(row) {
+            const bond = row.bond || '';
+            const dateKey = row.date_key || '';
+            const dateParts = dateKey.split('-');
+            const monthDay = dateParts.length >= 2 ? `${dateParts[1]}${dateParts[2]}` : '';
+            const issued = row.issued_raw;
+            const demand = row.demand_raw;
+            const target = row.amount_mm;
+            const avgYield = row.avg_yield_raw;
+            const maxYield = row.max_yield_raw;
+
+            // If rejected (issued == 0)
+            if (issued === 0 || issued === null) {
+                return `${bond} auction rejected. Demand was ${demand}mm. Target ${target}mm.`;
+            }
+
+            // Normal auction
+            const yieldStr = avgYield !== null && maxYield !== null 
+                ? `${avgYield.toFixed(2)} - ${maxYield.toFixed(2)}`
+                : '-';
+            return `${bond} auction out: ${issued}mm allocated at ${yieldStr}\nDemand was ${demand}mm\nTarget ${target}mm.`;
+        }
+
+        function buildSsonOutMessage(row) {
+            const available = row.sson_target_raw;
+            const issued = row.sson_issued_raw;
+            if (!(available > 0) || issued == null) return '';
+            const demand = row.sson_demand_raw;
+            const avg = row.avg_yield_raw;
+            const head = issued > 0
+                ? `${row.bond} SSON out: ${formatMmValue(issued)}mm allocated${avg != null ? ` at ${avg.toFixed(2)} avg` : ''}.`
+                : `${row.bond} SSON out: nothing allocated.`;
+            const tail = demand != null
+                ? `Demand was ${formatMmValue(demand)}mm. Available ${formatMmValue(available)}mm.`
+                : `Available ${formatMmValue(available)}mm.`;
+            return `${head}\n${tail}`;
+        }
+
+        async function copySsonOutMessage(idx) {
+            const rows = window.__auctionRows || [];
+            const row = rows[idx];
+            if (!row) return;
+            const dayRows = row.date_key ? rows.filter(item => item.date_key === row.date_key) : [row];
+            const messages = dayRows.map(buildSsonOutMessage).filter(Boolean);
+            if (!messages.length) return;
+            try {
+                await navigator.clipboard.writeText(messages.join('\n\n'));
+                document.getElementById('status').innerHTML = `<span class="ok">Copied ${messages.length} SSON out message${messages.length === 1 ? '' : 's'} to clipboard.</span>`;
+            } catch (e) {
+                showError('Clipboard copy failed.');
+            }
+        }
+
+        async function copyAuctionOutMessage(idx) {
+            const rows = window.__auctionRows || [];
+            const row = rows[idx];
+            if (!row) {
+                showError('Auction row not found.');
+                return;
+            }
+            const dayRows = row.date_key ? rows.filter(item => item.date_key === row.date_key) : [row];
+            const messages = dayRows.map(buildAuctionOutMessage);
+
+            try {
+                await navigator.clipboard.writeText(messages.join('\n\n'));
+                document.getElementById('status').innerHTML = `<span class="ok">Copied ${messages.length} auction out message${messages.length === 1 ? '' : 's'} to clipboard.</span>`;
+            } catch (e) {
+                showError('Clipboard copy failed.');
+            }
+        }
+
+        function renderPdfMessages(rows) {
+            const card = document.getElementById('pdfMsgCard');
+            const box = document.getElementById('pdfMessageText');
+            const list = (rows || [])
+                .map(r => (r && r._rejected_breakdown) ? String(r._rejected_breakdown).trim() : '')
+                .filter(Boolean);
+
+            if (!list.length) {
+                card.style.display = 'none';
+                box.textContent = '';
+                return;
+            }
+
+            box.textContent = list.join('\n\n');
+            card.style.display = 'block';
+        }
+
+        async function refreshBnr() {
+            setBusy(true);
+            clearError();
+            document.getElementById('status').textContent = 'Refreshing NBR cache...';
+            try {
+                const r = await fetch('/api/auctions/refresh-bnr', { method: 'POST' });
+                const payload = await r.json();
+                if (!r.ok || payload.status !== 'ok') {
+                    throw new Error(payload.message || 'Refresh failed');
+                }
+                renderBnrInfo(payload.bnr_info);
+                document.getElementById('status').innerHTML = '<span class="ok">NBR data refreshed.</span>';
+            } catch (e) {
+                showError(e.message);
+                document.getElementById('status').textContent = '';
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        async function refreshFromNbr() {
+            await refreshBnr();
+            await refreshCurrentSnapshotFromNbr();
+        }
+
+        // Auctions already held whose NBR result is not in the table yet.
+        function pendingAuctions() {
+            const today = new Date().toISOString().slice(0, 10);
+            const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+            return (window.__auctionRows || [])
+                .filter(r => r.date_key && r.date_key <= today && r.date_key >= weekAgo && !r.bnr_matched)
+                .map(r => ({ isin: r.isin, instrument: r.instrument, bond: r.bond, event_date: r.event_date, maturity_date: r.maturity_date }));
+        }
+
+        const NBR_POLL_MS = 60000;
+        async function pollNbr() {
+            const pending = pendingAuctions();
+            if (pending.length && !nbrPolling) {
+                nbrPolling = true;
+                try {
+                    const r = await fetch('/api/auctions/refresh-bnr', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ pending }),
+                    });
+                    const payload = await r.json();
+                    if (r.ok && payload.status === 'ok') {
+                        renderBnrInfo(payload.bnr_info);
+                        if (payload.found) await refreshCurrentSnapshotFromNbr();
+                    }
+                } catch (e) { /* next poll */ }
+                nbrPolling = false;
+            }
+            setTimeout(pollNbr, NBR_POLL_MS);
+        }
+        let nbrPolling = false;
+
+        async function generateMessages() {
+            setBusy(true);
+            clearError();
+            document.getElementById('status').textContent = 'Processing Bloomberg requests...';
+
+            const text = document.getElementById('calendarText').value;
+            try {
+                const fd = new FormData();
+                fd.append('calendar_text', text);
+                // Don't include PDF here - use separate step 2 endpoint
+
+                const r = await fetch('/api/auctions/generate', {
+                    method: 'POST',
+                    body: fd,
+                });
+                const payload = await r.json();
+                if (!r.ok || payload.status !== 'ok') {
+                    throw new Error(payload.message || 'Generation failed');
+                }
+
+                renderBnrInfo(payload.bnr_info);
+                renderWarnings(payload.warnings || []);
+                renderRows(payload.rows || []);
+                renderPdfMessages([]);
+                await persistAuctionSnapshot(buildSnapshot());
+
+                // Auto-save to named month so closings always has the latest table.
+                const snap = buildSnapshot();
+                if (snap.rows && snap.rows.length && snap.month_key) {
+                    await persistAuctionSnapshot(snap, { saveMonth: true });
+                    refreshSavedMonthOptions(snap.month_key);
+                    document.getElementById('memoryStatus').textContent = `Auto-saved ${monthLabel(snap.month_key)} in shared JSON memory.`;
+                }
+
+                const t = payload.timings || {};
+                const bnrAt = payload.bnr_info?.fetched_at || '?';
+                document.getElementById('status').innerHTML = `<span class="ok">Generated in ${t.total ?? '?'}s; parse=${t.parse ?? '?'}s, bnr=${t.bnr ?? '?'}s, prefetch=${t.bbg_prefetch ?? '?'}s; NBR cache at ${bnrAt}</span>`;
+            } catch (e) {
+                showError(e.message);
+                document.getElementById('status').textContent = '';
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        async function clearPdfCache() {
+            try {
+                const r = await fetch('/api/auction-pdf-cache', { method: 'DELETE' });
+                const p = await r.json();
+                document.getElementById('pdfStatus').textContent = p.message || 'PDF cache cleared.';
+            } catch (e) {
+                document.getElementById('pdfStatus').textContent = 'Failed to clear cache: ' + e.message;
+            }
+        }
+
+        async function updateWithPdf() {
+            if (!selectedPdfFiles.length) {
+                showError('Please select at least one PDF file.');
+                return;
+            }
+            
+            if (!window.__auctionRows || !window.__auctionRows.length) {
+                showError('No table rows to update. Parse announcement first.');
+                return;
+            }
+            
+            setBusy(true);
+            clearError();
+            document.getElementById('pdfStatus').textContent = 'Updating max yield column...';
+            
+            try {
+                const fd = new FormData();
+                for (const f of selectedPdfFiles) {
+                    fd.append('auction_pdf', f);
+                }
+                fd.append('rows_json', JSON.stringify(window.__auctionRows));
+
+                const r = await fetch('/api/auctions/update-pdf', {
+                    method: 'POST',
+                    body: fd,
+                });
+                
+                const payload = await r.json();
+                if (!r.ok || payload.status !== 'ok') {
+                    throw new Error(payload.message || 'PDF update failed');
+                }
+
+                // Update table with new rows (max yield column only changed)
+                renderRows(payload.rows || []);
+                renderWarnings(payload.warnings || []);
+                renderPdfMessages(payload.rows || []);
+                await persistAuctionSnapshot(buildSnapshot(), { updateSavedMonth: true });
+                
+                const timings = payload.timings || {};
+                const warnCount = (payload.warnings || []).length;
+                const warnNote = warnCount
+                    ? ` <span class="warn">${warnCount} warning(s) — see panel above.</span>`
+                    : '';
+                document.getElementById('pdfStatus').innerHTML = `<span class="ok">Max Yield column updated. Files: ${timings.files_processed || selectedPdfFiles.length}. Total: ${timings.total_with_pdf}s (OCR: ${timings.pdf_ocr}s, Update: ${timings.update}s)</span>${warnNote}`;
+            } catch (e) {
+                showError(e.message);
+                document.getElementById('pdfStatus').textContent = '';
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        (async function init() {
+            if (PUBLIC_DOC) {
+                await fetchAuctionMemoryDoc();
+                const wanted = location.hash.slice(1);
+                const keys = monthKeysSorted();
+                const key = keys.includes(wanted) ? wanted : keys[keys.length - 1];
+                refreshSavedMonthOptions(key);
+                if (key) renderSnapshot(loadAuctionMemory()[key]);
+                return;
+            }
+            try {
+                const dropzone = document.getElementById('pdfDropzone');
+                const fileInput = document.getElementById('pdfFileInput');
+
+                fileInput.addEventListener('change', () => {
+                    const files = Array.from(fileInput.files || []);
+                    selectedPdfFiles = files.filter(f => f.type === 'application/pdf');
+                    if (files.length && !selectedPdfFiles.length) {
+                        showError('Please select PDF files only.');
+                    }
+                    renderPdfMeta();
+                    maybeAutoStartPdfUpdate();
+                });
+
+                dropzone.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    dropzone.classList.add('dragover');
+                });
+                dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+                dropzone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    dropzone.classList.remove('dragover');
+                    const files = e.dataTransfer && e.dataTransfer.files;
+                    if (!files || !files.length) return;
+                    const dropped = Array.from(files);
+                    selectedPdfFiles = dropped.filter(f => f.type === 'application/pdf');
+                    if (!selectedPdfFiles.length) {
+                        showError('Please drop PDF files only.');
+                        return;
+                    }
+                    renderPdfMeta();
+                    maybeAutoStartPdfUpdate();
+                });
+
+                renderPdfMeta();
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState !== 'visible' || !window.__auctionRows) return;
+                    loadKnownBondIsins()
+                        .then(() => renderRows(window.__auctionRows))
+                        .catch(() => {});
+                });
+
+                await fetchAuctionMemoryDoc();
+                try {
+                    await loadKnownBondIsins();
+                } catch (bondError) {
+                    knownBondIsins = null;
+                }
+                refreshSavedMonthOptions();
+
+                const initialSnapshot = initialSnapshotFromMemory();
+                if (initialSnapshot && initialSnapshot.rows && initialSnapshot.rows.length) {
+                    renderSnapshot(initialSnapshot);
+                    refreshSavedMonthOptions(initialSnapshot.month_key || latestSavedMonthKey());
+                    // Clear the textarea so the user can paste a new month's text without
+                    // accidentally appending to the old calendar text.
+                    // buildSnapshot() falls back to window.__auctionMemoryDoc.current.calendar_text
+                    // so NBR refresh still works correctly.
+                    document.getElementById('calendarText').value = '';
+                }
+
+                const r = await fetch('/api/auctions/cache-info');
+                const payload = await r.json();
+                if (r.ok && payload.status === 'ok') {
+                    renderBnrInfo(payload.bnr_info);
+                }
+
+                try {
+                    await refreshBnr();
+                } catch (e) {
+                    // keep cached state even if live refresh fails
+                }
+                await refreshCurrentSnapshotFromNbr();
+            } catch (e) {
+                // Keep page usable even when info call fails.
+            }
+            setTimeout(pollNbr, NBR_POLL_MS);
+
+            // ── Live PDF watcher polling ──────────────────────────────
+            let lastPdfVersion = -1;
+            setInterval(async () => {
+                try {
+                    const r = await fetch('/api/auctions/pdf-version');
+                    const p = await r.json();
+                    if (p.status === 'ok') {
+                        if (lastPdfVersion === -1) {
+                            lastPdfVersion = p.version;  // initial baseline
+                        } else if (p.version > lastPdfVersion) {
+                            lastPdfVersion = p.version;
+                            // Reload snapshot from server
+                            await fetchAuctionMemoryDoc();
+                            const snap = initialSnapshotFromMemory();
+                            if (snap && snap.rows && snap.rows.length) {
+                                renderSnapshot(snap);
+                                refreshSavedMonthOptions(snap.month_key || latestSavedMonthKey());
+                            }
+                            document.getElementById('memoryStatus').textContent =
+                                'Auto-updated: new PDF processed by file watcher.';
+                        }
+                    }
+                } catch (e) { /* ignore */ }
+            }, 10000);
+        })();
+    </script>
+
+    <!-- Save-month confirmation modal -->
+    <div id="saveMonthModal">
+        <div id="saveMonthModalBox">
+            <p id="saveMonthModalMsg"></p>
+            <div class="modal-btns">
+                <button class="secondary" onclick="_resolveMonthModal('cancel')">Cancel</button>
+                <button class="secondary" onclick="_resolveMonthModal('skip')">Generate Without Saving</button>
+                <button onclick="_resolveMonthModal('save')">Save &amp; Generate</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        let _monthModalResolve = null;
+
+        function _resolveMonthModal(choice) {
+            document.getElementById('saveMonthModal').classList.remove('open');
+            if (_monthModalResolve) { _monthModalResolve(choice); _monthModalResolve = null; }
+        }
+
+        function _promptSaveMonth(monthLabel) {
+            return new Promise(resolve => {
+                _monthModalResolve = resolve;
+                document.getElementById('saveMonthModalMsg').textContent =
+                    `You have ${monthLabel} data loaded. Save it to memory before generating new data?`;
+                document.getElementById('saveMonthModal').classList.add('open');
+            });
+        }
+
+        async function confirmAndGenerate() {
+            const existingRows = window.__auctionRows || [];
+            const currentMonthKey = window.__currentAuctionMonthKey;
+            if (existingRows.length > 0 && currentMonthKey) {
+                const label = monthLabel(currentMonthKey);
+                const choice = await _promptSaveMonth(label);
+                if (choice === 'cancel') return;
+                if (choice === 'save') {
+                    try {
+                        await saveCurrentMonthToMemory();
+                    } catch (e) {
+                        showError(`Failed to save ${label}: ${e.message}`);
+                        return;
+                    }
+                }
+            }
+            await generateMessages();
+        }
+    </script>
+</body>
+</html>
