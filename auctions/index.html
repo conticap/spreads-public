@@ -347,7 +347,8 @@
             <select id="romaniCurrency"><option>EUR</option><option>USD</option></select>
             <input id="romaniDemand" type="text" inputmode="decimal" placeholder="Demand mm">
             <input id="romaniIssued" type="text" inputmode="decimal" placeholder="Issued mm">
-            <button onclick="addRomani()">Add ROMANI</button>
+            <button id="romaniSaveBtn" onclick="addRomani()">Add ROMANI</button>
+            <button id="romaniCancelBtn" class="secondary" onclick="cancelRomaniEdit()" hidden>Cancel</button>
         </div>
         <div id="romaniStatus" class="meta"></div>
     </div>
@@ -1846,7 +1847,7 @@
                         <td>${romaniAmountText(e, e.issued)}</td>
                         <td>${e.demand > 0 && e.issued > 0 ? (e.demand / e.issued).toFixed(2) + 'x' : '-'}</td>
                         <td>${escHtml(fxLabel(e.currency, Number(e.ron_fx), e.fx_month, String(e.date_key).slice(0, 7)))}</td>
-                        ${PUBLIC_DOC ? '' : `<td><button class="copy-row-btn danger" onclick="deleteRomani('${escHtml(e.id)}')">Delete</button></td>`}
+                        ${PUBLIC_DOC ? '' : `<td style="white-space:nowrap;"><button class="copy-row-btn" onclick="editRomani('${escHtml(e.id)}')">Edit</button> <button class="copy-row-btn danger" onclick="deleteRomani('${escHtml(e.id)}')">Delete</button></td>`}
                     </tr>`).join('')
                 : `<tr><td colspan="${PUBLIC_DOC ? 7 : 8}" class="meta">No ROMANIs in ${monthLabel(monthKey)}.</td></tr>`;
             if (PUBLIC_DOC && !entries.length) {
@@ -1876,6 +1877,43 @@
             }
             renderRomani();
             renderMonthAnalytics();
+            if (window.__romani !== previous) publishAfterRomaniChange(status, message);
+        }
+
+        // ROMANI changes go to the public page straight away instead of waiting for the auto-publish.
+        async function publishAfterRomaniChange(status, message) {
+            status.innerHTML = `<span class="ok">${escHtml(message)} Publishing to GitHub...</span>`;
+            try {
+                const r = await fetch('/api/auctions/publish', { method: 'POST' });
+                const payload = await r.json();
+                if (!r.ok || payload.status !== 'ok') throw new Error(payload.message || 'Publish failed');
+                status.innerHTML = `<span class="ok">${escHtml(message)} Published to GitHub; the page updates within a minute.</span>`;
+            } catch (e) {
+                status.innerHTML = `<span class="err">${escHtml(message)} GitHub publish failed: ${escHtml(e.message || e)}. Click Publish to retry.</span>`;
+            }
+        }
+
+        function editRomani(id) {
+            const entry = (window.__romani || []).find(e => e.id === id);
+            if (!entry) return;
+            window.__editingRomaniId = id;
+            document.getElementById('romaniDate').value = entry.date_key;
+            document.getElementById('romaniBond').value = entry.bond;
+            document.getElementById('romaniCurrency').value = entry.currency;
+            document.getElementById('romaniDemand').value = entry.demand ?? '';
+            document.getElementById('romaniIssued').value = entry.issued ?? '';
+            document.getElementById('romaniSaveBtn').textContent = 'Save changes';
+            document.getElementById('romaniCancelBtn').hidden = false;
+            document.getElementById('romaniStatus').innerHTML = `<span class="ok">Editing ${escHtml(entry.bond)}. Change the fields, then Save changes.</span>`;
+            document.getElementById('romaniBond').focus();
+        }
+
+        function cancelRomaniEdit() {
+            window.__editingRomaniId = null;
+            for (const f of ['romaniBond', 'romaniDemand', 'romaniIssued']) document.getElementById(f).value = '';
+            document.getElementById('romaniSaveBtn').textContent = 'Add ROMANI';
+            document.getElementById('romaniCancelBtn').hidden = true;
+            document.getElementById('romaniStatus').textContent = '';
         }
 
         async function addRomani() {
@@ -1896,11 +1934,13 @@
                 document.getElementById('romaniStatus').innerHTML = `<span class="err">${escHtml(problem)}</span>`;
                 return;
             }
-            const entry = { id: `${Date.now().toString(36)}`, date_key: dateKey, bond, currency, demand, issued };
-            await saveRomani([...(window.__romani || []), entry], `Added ${bond} (${currency}).`);
-            document.getElementById('romaniBond').value = '';
-            document.getElementById('romaniDemand').value = '';
-            document.getElementById('romaniIssued').value = '';
+            const editingId = window.__editingRomaniId;
+            const entry = { id: editingId || `${Date.now().toString(36)}`, date_key: dateKey, bond, currency, demand, issued };
+            const entries = editingId
+                ? (window.__romani || []).map(e => (e.id === editingId ? entry : e))
+                : [...(window.__romani || []), entry];
+            cancelRomaniEdit();
+            await saveRomani(entries, editingId ? `Updated ${bond} (${currency}).` : `Added ${bond} (${currency}).`);
         }
 
         async function deleteRomani(id) {
